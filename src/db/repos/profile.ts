@@ -3,13 +3,19 @@ import type { ScheduleContext } from '../../domain/recurrence';
 import { getRow, insertRow, updateRow, requireUserId, getCurrentUserId } from '../client';
 import type { NotificationPrefsRow, PreferencesRow, ProfileRow } from '../types';
 
+const PLACEHOLDER_TS = '2000-01-01T00:00:00.000Z';
+
 /** Creates the per-user singleton rows if they don't exist yet. */
-export function ensureUserRows(userId: string, displayName?: string | null) {
+export function ensureUserRows(userId: string, displayName?: string | null, placeholder = false) {
+  // Placeholder defaults (cloud accounts) carry an old timestamp so that any
+  // real version from another device wins last-writer-wins resolution.
+  const ts = placeholder ? { created_at: PLACEHOLDER_TS, updated_at: PLACEHOLDER_TS } : {};
   if (!getRow('profiles', userId)) {
-    insertRow<ProfileRow>('profiles', { id: userId, display_name: displayName ?? null, avatar_url: null, onboarded: false });
+    insertRow<ProfileRow>('profiles', { id: userId, display_name: displayName ?? null, avatar_url: null, onboarded: false, ...ts });
   }
   if (!getRow('user_preferences', userId)) {
     insertRow<PreferencesRow>('user_preferences', {
+      ...ts,
       id: userId,
       theme: 'system',
       week_start: 1,
@@ -19,6 +25,7 @@ export function ensureUserRows(userId: string, displayName?: string | null) {
   }
   if (!getRow('notification_preferences', userId)) {
     insertRow<NotificationPrefsRow>('notification_preferences', {
+      ...ts,
       id: userId,
       enabled: false,
       goal_reminders: true,

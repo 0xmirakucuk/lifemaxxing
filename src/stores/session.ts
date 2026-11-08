@@ -32,6 +32,8 @@ interface SessionState {
   completeOnboarding: () => void;
   setTheme: (t: ThemePref) => void;
   signOut: (opts?: { discardUnsynced?: boolean }) => Promise<void>;
+  /** Leaves local-only mode to sign up / log in; local data is kept and uploaded after sign-in. */
+  switchToAccount: () => void;
   deleteAccount: () => Promise<void>;
 }
 
@@ -49,9 +51,14 @@ function applyUserPrefsToUi() {
 }
 
 export const useSession = create<SessionState>((set, get) => {
-  const activate = (userId: string, mode: SessionMode, email: string | null, displayName?: string | null) => {
+  const activate = async (userId: string, mode: SessionMode, email: string | null, displayName?: string | null) => {
     setCurrentUserId(userId);
-    ensureUserRows(userId, displayName);
+    if (mode === 'cloud' && !getProfile()) {
+      // New device for this account: restore cloud data before creating defaults.
+      set({ status: 'booting' });
+      await syncManager.initialPull();
+    }
+    ensureUserRows(userId, displayName, mode === 'cloud');
     applyUserPrefsToUi();
     const pendingTheme = kvGet('pending_theme') as ThemePref | null;
     if (pendingTheme) {
@@ -79,9 +86,9 @@ export const useSession = create<SessionState>((set, get) => {
         if (theme) useUi.getState().setThemePref(theme);
         const session = await currentSession().catch(() => null);
         if (session?.user) {
-          activate(session.user.id, 'cloud', session.user.email ?? null);
+          await activate(session.user.id, 'cloud', session.user.email ?? null);
         } else if (kvGet(KV_MODE) === 'local' && kvGet(KV_LOCAL_USER)) {
-          activate(kvGet(KV_LOCAL_USER)!, 'local', null);
+          await activate(kvGet(KV_LOCAL_USER)!, 'local', null);
         } else {
           set({ status: 'signedOut' });
         }
@@ -106,7 +113,7 @@ export const useSession = create<SessionState>((set, get) => {
         id = newId();
         kvSet(KV_LOCAL_USER, id);
       }
-      activate(id, 'local', null);
+      void activate(id, 'local', null);
     },
 
     signedIn(userId, email, displayName) {
@@ -116,7 +123,7 @@ export const useSession = create<SessionState>((set, get) => {
         adoptLocalData(localId, userId);
         kvSet(KV_LOCAL_USER, null);
       }
-      activate(userId, 'cloud', email, displayName);
+      void activate(userId, 'cloud', email, displayName);
     },
 
     completeOnboarding() {
@@ -144,6 +151,14 @@ export const useSession = create<SessionState>((set, get) => {
       }
       stopNotificationSync();
       await cancelAllNotifications();
+      setCurrentUserId(null);
+      kvSet(KV_MODE, null);
+      set({ status: 'signedOut', mode: null, userId: null, email: null, onboarded: false });
+    },
+
+    switchToAccount() {
+      if (get().mode !== 'local') return;
+      stopNotificationSync();
       setCurrentUserId(null);
       kvSet(KV_MODE, null);
       set({ status: 'signedOut', mode: null, userId: null, email: null, onboarded: false });

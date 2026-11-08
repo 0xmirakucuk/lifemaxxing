@@ -46,8 +46,19 @@ export interface LocalStore {
   setCursor(table: string, cursor: string): void;
 }
 
+export interface UpsertResult {
+  id: string;
+  server_updated_at: string;
+  /**
+   * Present when the server rejected our write because it already holds a
+   * newer version (server-side last-writer-wins guard). That version is
+   * applied locally instead.
+   */
+  current?: Row;
+}
+
 export interface RemoteStore {
-  upsert(table: string, row: Row): Promise<{ id: string; server_updated_at: string }>;
+  upsert(table: string, row: Row): Promise<UpsertResult>;
   pullSince(table: string, cursor: string | null, limit: number): Promise<Row[]>;
 }
 
@@ -78,6 +89,13 @@ export class SyncEngine {
     private remote: RemoteStore,
     private opts: SyncOptions,
   ) {}
+
+  /** Pull only (used before creating defaults on a newly signed-in device). */
+  async pullOnly(): Promise<SyncResult> {
+    const result: SyncResult = { pushed: 0, failed: 0, pulled: 0, conflicts: 0, errors: [] };
+    await this.pull(result);
+    return result;
+  }
 
   /** Runs one push+pull cycle. Concurrent calls share the in-flight cycle. */
   sync(): Promise<SyncResult> {
@@ -115,8 +133,13 @@ export class SyncEngine {
       try {
         const res = await this.remote.upsert(entry.table, row);
         this.local.removeOutbox(entry.id);
-        this.local.markSeen(entry.table, entry.rowId, res.server_updated_at);
-        result.pushed++;
+        if (res.current) {
+          this.local.applyRemote(entry.table, res.current);
+          result.pulled++;
+        } else {
+          this.local.markSeen(entry.table, entry.rowId, res.server_updated_at);
+          result.pushed++;
+        }
       } catch (e) {
         const message = e instanceof Error ? e.message : String(e);
         const attempts = entry.attempts + 1;

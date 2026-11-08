@@ -95,10 +95,17 @@ const supabaseRemote: RemoteStore = {
       .from(table)
       .upsert(toRemote(table as SyncedTable, row), { onConflict: 'id' })
       .select('id, server_updated_at')
-      .single();
+      .maybeSingle();
     if (error) throw new Error(error.message);
-    const d = data as { id: string; server_updated_at: string };
-    return { id: d.id, server_updated_at: normalizeTs(d.server_updated_at) as string };
+    if (data) {
+      const d = data as { id: string; server_updated_at: string };
+      return { id: d.id, server_updated_at: normalizeTs(d.server_updated_at) as string };
+    }
+    // The server kept a newer version (stale write skipped by the LWW trigger).
+    const cur = await sb.from(table).select('*').eq('id', row.id).maybeSingle();
+    if (cur.error || !cur.data) throw new Error(cur.error?.message ?? 'Write was rejected by the server');
+    const current = fromRemote(table as SyncedTable, cur.data as Record<string, unknown>);
+    return { id: row.id, server_updated_at: current.server_updated_at as string, current };
   },
   async pullSince(table, cursor, limit) {
     const sb = supabase!;
@@ -186,6 +193,20 @@ class SyncManager {
 
   pending() {
     return pendingCount();
+  }
+
+  /** Pulls existing cloud data once (bounded by a timeout) before local defaults are created. */
+  async initialPull(timeoutMs = 8000): Promise<boolean> {
+    if (!supabase) return false;
+    try {
+      const res = await Promise.race([
+        this.engine.pullOnly(),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
+      ]);
+      return !!res && res.errors.length === 0;
+    } catch {
+      return false;
+    }
   }
 }
 

@@ -31,9 +31,14 @@ class MemRemote implements RemoteStore {
   clock = 0;
   fail = false;
   upserts = 0;
+  lww = false; // emulate the server-side last-writer-wins trigger
   async upsert(table: string, row: Row) {
     if (this.fail) throw new Error('offline');
     this.upserts++;
+    const existing = this.rows.get(`${table}/${row.id}`);
+    if (this.lww && existing && row.updated_at < existing.updated_at) {
+      return { id: row.id, server_updated_at: existing.server_updated_at as string, current: { ...existing } };
+    }
     const sv = `S${String(++this.clock).padStart(6, '0')}`;
     this.rows.set(`${table}/${row.id}`, { ...row, server_updated_at: sv });
     return { id: row.id, server_updated_at: sv };
@@ -128,5 +133,20 @@ describe('sync engine', () => {
     local.write('goals', { id: 'g1', updated_at: 't', title: 'x' });
     await Promise.all([engine.sync(), engine.sync(), engine.sync()]);
     expect(remote.upserts).toBe(1);
+  });
+
+  test('stale writes are rejected by the server and replaced locally (fresh-device defaults)', async () => {
+    const local = new MemLocal();
+    const remote = new MemRemote();
+    remote.lww = true;
+    remote.serverEdit('profiles', { id: 'u1', updated_at: '2026-10-01T00:00:00Z', display_name: 'Mira', onboarded: true });
+    const engine = new SyncEngine(local, remote, { ...opts, tables: ['profiles'] });
+    // Placeholder default created on a new device before the first pull.
+    local.write('profiles', { id: 'u1', updated_at: '2000-01-01T00:00:00.000Z', display_name: null, onboarded: false });
+    await engine.sync();
+    expect(remote.rows.get('profiles/u1')!.display_name).toBe('Mira');
+    expect(local.getRow('profiles', 'u1')!.display_name).toBe('Mira');
+    expect(local.getRow('profiles', 'u1')!.onboarded).toBe(true);
+    expect(local.outbox).toHaveLength(0);
   });
 });

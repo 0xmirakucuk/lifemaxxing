@@ -13,7 +13,7 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Button, ToastHost, Txt } from '../components/ui';
+import { Button, Loading, ToastHost, Txt } from '../components/ui';
 import { useNotificationRouting } from '../hooks/useNotificationRouting';
 import { useSession } from '../stores/session';
 import { useTimer } from '../stores/timer';
@@ -46,7 +46,13 @@ function Navigator() {
     SystemUI.setBackgroundColorAsync(c.bg).catch(() => undefined);
   }, [c.bg]);
 
-  if (status === 'booting') return null;
+  if (status === 'booting') {
+    return (
+      <View style={{ flex: 1, backgroundColor: c.bg, justifyContent: 'center' }}>
+        <Loading label="Getting things ready…" />
+      </View>
+    );
+  }
   const ready = status === 'ready';
   return (
     <>
