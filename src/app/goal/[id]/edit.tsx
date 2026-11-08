@@ -1,4 +1,5 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { goBack } from '../../../services/nav';
+import { useLocalSearchParams } from 'expo-router';
 import { GoalForm } from '../../../components/GoalForm';
 import { EmptyState, Screen, ScreenHeader, Txt } from '../../../components/ui';
 import { currentRule, getGoalFull, updateGoal } from '../../../db/repos/goals';
@@ -44,7 +45,7 @@ export default function EditGoal() {
         onSubmit={(input) => {
           updateGoal(id, input);
           toast('Goal updated', 'success');
-          router.back();
+          goBack();
         }}
       />
     </Screen>

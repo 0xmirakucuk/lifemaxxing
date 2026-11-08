@@ -36,7 +36,7 @@ export default function Notes() {
     const t = NOTE_TEMPLATES.find((x) => x.key === tplKey);
     const n = createNote(t ? { title: t.title(formatKey(today, 'long')), body: t.body, category: t.category, template: t.key } : {});
     setPicker(false);
-    router.push(`/note/${n.id}`);
+    router.push({ pathname: '/note/[id]', params: { id: n.id, fresh: '1' } });
   };
 
   const filtering = !!(query || category || tagId || areaId);

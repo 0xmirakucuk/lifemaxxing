@@ -96,7 +96,14 @@ const supabaseRemote: RemoteStore = {
       .upsert(toRemote(table as SyncedTable, row), { onConflict: 'id' })
       .select('id, server_updated_at')
       .maybeSingle();
-    if (error) throw new Error(error.message);
+    if (error) {
+      // Two devices recorded the same timer/calendar activity for a goal while
+      // offline: keep the server's copy and tombstone ours (never double count).
+      if (error.code === '23505' && table === 'progress_logs' && !row.deleted_at) {
+        return supabaseRemote.upsert(table, { ...row, deleted_at: new Date().toISOString(), updated_at: new Date().toISOString() });
+      }
+      throw new Error(error.message);
+    }
     if (data) {
       const d = data as { id: string; server_updated_at: string };
       return { id: d.id, server_updated_at: normalizeTs(d.server_updated_at) as string };
@@ -125,6 +132,7 @@ class SyncManager {
   private engine = new SyncEngine(sqliteLocal, supabaseRemote, {
     tables: SYNC_ORDER,
     conflictCopyTables: ['notes'],
+    overlapMs: 15_000,
   });
   private unsubs: (() => void)[] = [];
   private debounce: ReturnType<typeof setTimeout> | null = null;

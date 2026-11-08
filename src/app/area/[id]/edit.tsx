@@ -1,4 +1,5 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { goBack } from '../../../services/nav';
+import { useLocalSearchParams } from 'expo-router';
 import { AreaForm } from '../../../components/AreaForm';
 import { EmptyState, Screen, ScreenHeader } from '../../../components/ui';
 import { getArea, updateArea } from '../../../db/repos/areas';
@@ -24,7 +25,7 @@ export default function EditArea() {
         onSubmit={(v) => {
           updateArea(id, v);
           toast('Saved', 'success');
-          router.back();
+          goBack();
         }}
       />
     </Screen>

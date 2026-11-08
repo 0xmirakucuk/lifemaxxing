@@ -1,4 +1,5 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { goBack } from '../../services/nav';
+import { useLocalSearchParams } from 'expo-router';
 import { EventForm, toEventInput } from '../../components/EventForm';
 import { Screen, ScreenHeader } from '../../components/ui';
 import { createEvent } from '../../db/repos/events';
@@ -33,7 +34,7 @@ export default function NewEvent() {
         onSubmit={(d) => {
           createEvent(toEventInput(d));
           toast('Added to your calendar', 'success');
-          router.back();
+          goBack();
         }}
       />
     </Screen>

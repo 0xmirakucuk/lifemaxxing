@@ -15,12 +15,14 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Button, Loading, ToastHost, Txt } from '../components/ui';
 import { useNotificationRouting } from '../hooks/useNotificationRouting';
+import { installWebAlert } from '../services/webAlert';
 import { useSession } from '../stores/session';
 import { useTimer } from '../stores/timer';
 import { ThemeProvider, useTheme } from '../theme/ThemeProvider';
 import { spacing } from '../theme/tokens';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+installWebAlert();
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   return (
@@ -58,6 +60,7 @@ function Navigator() {
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'slide_from_right' }}>
+        <Stack.Screen name="index" options={{ animation: 'none' }} />
         <Stack.Protected guard={status === 'signedOut'}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>

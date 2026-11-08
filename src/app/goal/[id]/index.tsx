@@ -1,3 +1,4 @@
+import { goBack } from '../../../services/nav';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActionSheetIOS, Alert, Platform, StyleSheet, View } from 'react-native';
@@ -77,7 +78,7 @@ export default function GoalDetail() {
             onPress: () => {
               deleteGoal(id);
               toast('Goal deleted', 'info');
-              router.back();
+              goBack();
             },
           },
         ]);
@@ -338,7 +339,7 @@ export default function GoalDetail() {
         action="New note"
         onAction={() => {
           const n = createNote({ goal_id: id, area_id: goal.area_id, title: goal.title });
-          router.push(`/note/${n.id}`);
+          router.push({ pathname: '/note/[id]', params: { id: n.id, fresh: '1' } });
         }}
       />
       {notes.length === 0 ? (

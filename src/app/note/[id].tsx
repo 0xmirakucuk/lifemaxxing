@@ -1,4 +1,5 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { goBack } from '../../services/nav';
+import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View, type TextInputSelectionChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,16 +16,17 @@ type Mode = 'write' | 'read';
 
 /** Markdown note editor with a formatting toolbar and automatic saving. */
 export default function NoteEditor() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, fresh } = useLocalSearchParams<{ id: string; fresh?: string }>();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const initial = getNote(id);
   const [title, setTitle] = useState(initial?.title ?? '');
   const [body, setBody] = useState(initial?.body ?? '');
-  const [mode, setMode] = useState<Mode>(initial && initial.body.trim() ? 'read' : 'write');
+  const [mode, setMode] = useState<Mode>(initial && initial.body.trim() && !fresh ? 'read' : 'write');
   const [saved, setSaved] = useState(true);
   const [details, setDetails] = useState(false);
   const selection = useRef({ start: 0, end: 0 });
+  const bodyRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   const [forcedSel, setForcedSel] = useState<{ start: number; end: number } | undefined>(undefined);
   const latest = useRef({ title, body });
   latest.current = { title, body };
@@ -72,8 +74,30 @@ export default function NoteEditor() {
     let cursor: number;
     if (linePrefix) {
       const lineStart = body.lastIndexOf('\n', start - 1) + 1;
-      next = body.slice(0, lineStart) + prefix + body.slice(lineStart);
-      cursor = start + prefix.length;
+      const nl = body.indexOf('\n', start);
+      const lineEnd = nl === -1 ? body.length : nl;
+      const line = body.slice(lineStart, lineEnd);
+      const isList = /^(- |\d+\. |> )/.test(prefix);
+      if (isList && line.trim() === prefix.trim()) {
+        // Already an empty item of this kind: just place the cursor in it.
+        next = body;
+        cursor = lineEnd;
+      } else if (line.trim() === '') {
+        // Empty line: turn it into the block.
+        next = body.slice(0, lineStart) + prefix + body.slice(lineEnd);
+        cursor = lineStart + prefix.length;
+      } else if (isList) {
+        // Non-empty line: start a new item on the next line.
+        next = body.slice(0, lineEnd) + '\n' + prefix + body.slice(lineEnd);
+        cursor = lineEnd + 1 + prefix.length;
+      } else if (line.startsWith(prefix)) {
+        // Toggle off (e.g. heading).
+        next = body.slice(0, lineStart) + line.slice(prefix.length) + body.slice(lineEnd);
+        cursor = Math.max(lineStart, start - prefix.length);
+      } else {
+        next = body.slice(0, lineStart) + prefix + body.slice(lineStart);
+        cursor = start + prefix.length;
+      }
     } else {
       const sel = body.slice(start, end);
       next = body.slice(0, start) + prefix + sel + suffix + body.slice(end);
@@ -82,6 +106,7 @@ export default function NoteEditor() {
     setBody(next);
     selection.current = { start: cursor, end: cursor };
     setForcedSel({ start: cursor, end: cursor });
+    requestAnimationFrame(() => bodyRef.current?.focus());
   };
 
   const tools: { label: string; a11y: string; run: () => void }[] = [
@@ -102,7 +127,7 @@ export default function NoteEditor() {
           <ScreenHeader
             onBack={() => {
               flush();
-              router.back();
+              goBack();
             }}
             subtitle={saved ? 'Saved on this device' : 'Saving…'}
             right={
@@ -137,6 +162,7 @@ export default function NoteEditor() {
           />
           {mode === 'write' ? (
             <TextInput
+              ref={bodyRef}
               value={body}
               selection={forcedSel}
               onChangeText={setBody}
@@ -151,7 +177,7 @@ export default function NoteEditor() {
               textAlignVertical="top"
               style={[styles.body, { color: c.text }]}
               accessibilityLabel="Note body"
-              autoFocus={!initial.body}
+              autoFocus={!initial.body || !!fresh}
             />
           ) : (
             <Markdown source={body} onToggle={(line) => setBody(toggleChecklistLine(body, line))} />
@@ -261,7 +287,7 @@ function NoteDetails({ id, visible, onClose }: { id: string; visible: boolean; o
                 deleteNote(id);
                 onClose();
                 toast('Note deleted', 'info');
-                router.back();
+                goBack();
               },
             },
           ])

@@ -1,4 +1,4 @@
-import * as SQLite from 'expo-sqlite';
+import { openDriver, prepareDriver, type SyncDb } from './driver';
 import { randomUUID } from 'expo-crypto';
 import {
   TABLES,
@@ -12,19 +12,23 @@ import {
 const DB_NAME = 'lifemaxxing.db';
 const SCHEMA_VERSION = 1;
 
-let db: SQLite.SQLiteDatabase | null = null;
+let db: SyncDb | null = null;
 
-export function getDb(): SQLite.SQLiteDatabase {
+export function getDb(): SyncDb {
   if (!db) {
-    db = SQLite.openDatabaseSync(DB_NAME);
-    db.execSync('PRAGMA journal_mode = WAL;');
+    db = openDriver(DB_NAME);
     migrate(db);
   }
   return db;
 }
 
-function migrate(d: SQLite.SQLiteDatabase) {
-  const row = d.getFirstSync<{ user_version: number }>('PRAGMA user_version');
+/** Loads platform resources needed before the database opens (web preview only). */
+export async function warmupDb(): Promise<void> {
+  await prepareDriver();
+}
+
+function migrate(d: SyncDb) {
+  const row = d.getFirstSync<{ user_version: number }>('PRAGMA user_version', []);
   const current = row?.user_version ?? 0;
   if (current < 1) {
     d.withTransactionSync(() => d.execSync(sqliteDDL()));
@@ -64,7 +68,7 @@ export function all<T>(sql: string, params: SqlValue[] = []): T[] {
 }
 
 export function first<T>(sql: string, params: SqlValue[] = []): T | null {
-  return getDb().getFirstSync<T>(sql, params) ?? null;
+  return getDb().getFirstSync<T>(sql, params);
 }
 
 export function run(sql: string, params: SqlValue[] = []): void {

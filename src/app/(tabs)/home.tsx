@@ -71,7 +71,7 @@ export default function Home() {
           <Txt variant="caption" tone="muted">
             {formatKey(today, 'weekday')}
           </Txt>
-          <Txt variant="display" numberOfLines={1} accessibilityRole="header">
+          <Txt variant="display" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} accessibilityRole="header">
             {greeting()}
             {profile?.display_name ? `, ${profile.display_name.split(' ')[0]}` : ''}
           </Txt>

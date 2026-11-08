@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../../theme/ThemeProvider';
 import { radii, spacing } from '../../theme/tokens';
 import { Pressy } from './Pressy';
@@ -26,7 +26,8 @@ export function Card({ children, style, onPress, onLongPress, accessibilityLabel
   };
   if (onPress || onLongPress) {
     return (
-      <Pressy accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress} onLongPress={onLongPress} style={[base, style]}>
+      // On web a "button" role renders <button>, which can't contain the card's own action buttons.
+      <Pressy accessibilityRole={Platform.OS === 'web' ? undefined : 'button'} accessibilityLabel={accessibilityLabel} onPress={onPress} onLongPress={onLongPress} style={[base, style]}>
         {children}
       </Pressy>
     );

@@ -1,3 +1,4 @@
+import { goBack } from '../../services/nav';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Alert, View } from 'react-native';
 import { EventForm, draftFromEvent, toEventInput } from '../../components/EventForm';
@@ -56,7 +57,7 @@ export default function EventDetail() {
         onSubmit={(d) => {
           updateEvent(id, toEventInput(d));
           toast('Saved', 'success');
-          router.back();
+          goBack();
         }}
       />
       <Button
@@ -72,7 +73,7 @@ export default function EventDetail() {
               onPress: () => {
                 deleteEvent(id);
                 toast('Deleted', 'info');
-                router.back();
+                goBack();
               },
             },
           ])

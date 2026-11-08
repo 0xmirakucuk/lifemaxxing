@@ -10,6 +10,15 @@ import { Card, Icon, IconButton, Pressy, ProgressRing, Txt } from './ui';
 
 const TIME_UNITS = new Set(['minutes', 'hours']);
 
+/** Compact quick-log label: +15m, +1h, +1,000, +1. */
+export function quickLabel(amount: number, unit: string): string {
+  const u = unit.toLowerCase();
+  const n = amount >= 1000 ? amount.toLocaleString('en-US') : String(amount);
+  if (u === 'minutes') return `+${n}m`;
+  if (u === 'hours') return `+${n}h`;
+  return `+${n}`;
+}
+
 export function progressLabel(v: GoalView): string {
   const cur = v.current;
   if (v.goal.type === 'milestone') {
@@ -95,7 +104,7 @@ export function QuestCard({ view, compact }: { view: GoalView; compact?: boolean
                 style={[styles.plus, { backgroundColor: complete ? c.surfaceAlt : c.accentSoft }]}
               >
                 <Txt variant="caption" style={{ color: complete ? c.textMuted : c.accent, fontFamily: 'Inter_600SemiBold' }}>
-                  +{formatAmount(quick, unit.length > 8 ? '' : unit === 'minutes' ? 'm' : unit === 'hours' ? 'h' : '')}
+                  {quickLabel(quick, unit)}
                 </Txt>
               </Pressy>
             </>

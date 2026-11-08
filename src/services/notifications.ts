@@ -99,7 +99,7 @@ function plan(prefs: NotificationPrefsRow): Planned[] {
       title: 'Your day is ready',
       body: 'Take a moment to look at today’s quests.',
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: h, minute: m, channelId },
-      data: { url: '/' },
+      data: { url: '/home' },
     });
     for (const g of listGoals()) {
       if (!g.reminder_time) continue;

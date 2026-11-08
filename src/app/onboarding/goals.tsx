@@ -6,6 +6,7 @@ import { Button, Card, Chip, ChipRow, Field, Icon, IconButton, Pressy, Screen, S
 import { listAreas } from '../../db/repos/areas';
 import { createGoal } from '../../db/repos/goals';
 import { today } from '../../db/repos/profile';
+import { formatAmount } from '../../domain/progress';
 import { describeRecurrence } from '../../domain/recurrence';
 import { createGoalFromTemplate, loadDemoData } from '../../features/demo';
 import { AREA_TEMPLATES, GOAL_TEMPLATES, type GoalTemplate } from '../../features/templates';
@@ -123,7 +124,7 @@ export default function FirstGoals() {
                 <Txt variant="caption" tone="muted">
                   {area ? `${area.name} · ` : ''}
                   {describeRecurrence(d.recurrence)}
-                  {d.type === 'quantitative' ? ` · ${d.target} ${d.unit}` : ''}
+                  {d.type === 'quantitative' ? ` · ${formatAmount(d.target, d.unit)}` : ''}
                   {d.type === 'milestone' ? ` · ${d.milestones?.length ?? 0} milestones` : ''}
                 </Txt>
               </Pressy>

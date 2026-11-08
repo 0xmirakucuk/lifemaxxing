@@ -19,14 +19,8 @@ export function AreaCard({
   width?: number | `${number}%`;
   height?: number;
 }) {
-  return (
-    <Pressy
-      onPress={onPress}
-      disabled={!onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${area.name}${goalsCount !== undefined ? `, ${goalsCount} goals` : ''}`}
-      style={[styles.card, { width, height }]}
-    >
+  const content = (
+    <>
       <Illustration cover={area.cover} tint={area.color} style={StyleSheet.absoluteFill} dim />
       <View style={styles.badge}>
         <Icon name={area.icon} size={16} color="#F6F1E9" />
@@ -46,6 +40,23 @@ export function AreaCard({
           </View>
         ) : null}
       </View>
+    </>
+  );
+  if (!onPress) {
+    return (
+      <View style={[styles.card, { width, height }]}>
+        {content}
+      </View>
+    );
+  }
+  return (
+    <Pressy
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${area.name}${goalsCount !== undefined ? `, ${goalsCount} goals` : ''}`}
+      style={[styles.card, { width, height }]}
+    >
+      {content}
     </Pressy>
   );
 }

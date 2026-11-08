@@ -7,12 +7,14 @@ import { useTheme } from '../../theme/ThemeProvider';
 import { fonts } from '../../theme/tokens';
 
 const TABS: { name: string; title: string; icon: IconName; iconActive: IconName }[] = [
-  { name: 'index', title: 'Home', icon: 'planet-outline', iconActive: 'planet' },
+  { name: 'home', title: 'Home', icon: 'planet-outline', iconActive: 'planet' },
   { name: 'goals', title: 'Goals', icon: 'flag-outline', iconActive: 'flag' },
   { name: 'calendar', title: 'Calendar', icon: 'calendar-clear-outline', iconActive: 'calendar-clear' },
   { name: 'notes', title: 'Notes', icon: 'book-outline', iconActive: 'book' },
   { name: 'focus', title: 'Focus', icon: 'hourglass-outline', iconActive: 'hourglass' },
 ];
+
+export const unstable_settings = { anchor: 'home' };
 
 export default function TabsLayout() {
   const { c } = useTheme();

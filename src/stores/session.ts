@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import {
   adoptLocalData,
   getDb,
+  warmupDb,
   kvGet,
   kvSet,
   newId,
@@ -81,6 +82,7 @@ export const useSession = create<SessionState>((set, get) => {
 
     async boot() {
       try {
+        await warmupDb();
         getDb();
         const theme = kvGet(KV_THEME) as ThemePref | null;
         if (theme) useUi.getState().setThemePref(theme);

@@ -75,6 +75,12 @@ export interface SyncOptions {
   conflictCopyTables?: string[];
   pageSize?: number;
   now?: () => Date;
+  /**
+   * Re-reads this many ms before the stored cursor at the start of each pull,
+   * so rows committed slightly out of timestamp order are not missed.
+   * Already-seen rows are skipped, so the overlap is harmless.
+   */
+  overlapMs?: number;
 }
 
 export function backoffMs(attempts: number): number {
@@ -157,8 +163,9 @@ export class SyncEngine {
       let cursor = this.local.getCursor(table);
       for (let page = 0; page < 1000; page++) {
         let rows: Row[];
+        const from = page === 0 && cursor && this.opts.overlapMs ? shiftIso(cursor, -this.opts.overlapMs) : cursor;
         try {
-          rows = await this.remote.pullSince(table, cursor, pageSize);
+          rows = await this.remote.pullSince(table, from, pageSize);
         } catch (e) {
           result.errors.push(`pull ${table}: ${e instanceof Error ? e.message : String(e)}`);
           break;
@@ -208,6 +215,11 @@ export class SyncEngine {
     this.local.applyRemote(table, remote);
     result.pulled++;
   }
+}
+
+function shiftIso(iso: string, ms: number): string {
+  const t = new Date(iso).getTime();
+  return Number.isNaN(t) ? iso : new Date(t + ms).toISOString();
 }
 
 const IGNORED = new Set(['updated_at', 'server_updated_at', 'created_at']);

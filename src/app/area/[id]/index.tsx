@@ -1,3 +1,4 @@
+import { goBack } from '../../../services/nav';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Alert, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -71,7 +72,7 @@ export default function AreaDetail() {
               onPress: () => {
                 deleteArea(id);
                 toast('Area deleted', 'info');
-                router.back();
+                goBack();
               },
             },
           ]),
@@ -84,7 +85,7 @@ export default function AreaDetail() {
       <View style={styles.hero}>
         <Illustration cover={area.cover} tint={area.color} style={StyleSheet.absoluteFill} dim />
         <View style={[styles.heroTop, { paddingTop: insets.top + spacing.sm }]}>
-          <IconButton icon="chevron-back" label="Back" tone="glass" onPress={() => router.back()} />
+          <IconButton icon="chevron-back" label="Back" tone="glass" onPress={() => goBack()} />
           <IconButton icon="ellipsis-horizontal" label="Area options" tone="glass" onPress={menu} />
         </View>
         <View style={styles.heroBody}>
@@ -155,7 +156,7 @@ export default function AreaDetail() {
           action="New note"
           onAction={() => {
             const n = createNote({ area_id: id });
-            router.push(`/note/${n.id}`);
+            router.push({ pathname: '/note/[id]', params: { id: n.id, fresh: '1' } });
           }}
         />
         {notes.length === 0 ? (

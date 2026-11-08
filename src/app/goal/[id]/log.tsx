@@ -1,4 +1,5 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { goBack } from '../../../services/nav';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
 import { Button, DateField, EmptyState, ErrorState, Field, Screen, ScreenHeader, Txt } from '../../../components/ui';
@@ -49,7 +50,7 @@ export default function LogEntry() {
         haptic.success();
         toast('Progress logged', 'success');
       }
-      router.back();
+      goBack();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not save.');
     }
@@ -64,7 +65,7 @@ export default function LogEntry() {
         onPress: () => {
           deleteLog(existing!.id);
           toast('Entry deleted', 'info');
-          router.back();
+          goBack();
         },
       },
     ]);

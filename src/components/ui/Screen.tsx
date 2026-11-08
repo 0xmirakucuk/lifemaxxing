@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { goBack } from '../../services/nav';
 import React from 'react';
 import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -76,7 +76,7 @@ export function ScreenHeader({ title, right, onBack, subtitle }: { title?: strin
       <IconButton
         icon="chevron-back"
         label="Back"
-        onPress={() => (onBack ? onBack() : router.canGoBack() ? router.back() : router.replace('/'))}
+        onPress={() => (onBack ? onBack() : goBack())}
       />
       <View style={{ flex: 1, marginHorizontal: spacing.md }}>
         {title ? (
