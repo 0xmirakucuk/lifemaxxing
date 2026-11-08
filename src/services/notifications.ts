@@ -6,6 +6,9 @@ import { occurrencesBetween } from '../db/repos/events';
 import { getNotificationPrefs, today } from '../db/repos/profile';
 import { addDays } from '../domain/dates';
 import type { NotificationPrefsRow } from '../db/types';
+import { inQuietHours, respectQuiet } from '../domain/quietHours';
+
+export { inQuietHours, respectQuiet };
 
 /**
  * Local notifications. The full set of scheduled reminders is derived from
@@ -60,25 +63,6 @@ export async function requestPermission(): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-const toMin = (hhmm: string) => {
-  const [h, m] = hhmm.split(':').map(Number);
-  return (h || 0) * 60 + (m || 0);
-};
-
-/** Whether a minute-of-day falls inside quiet hours (handles windows past midnight). */
-export function inQuietHours(minuteOfDay: number, quietStart: string | null, quietEnd: string | null): boolean {
-  if (!quietStart || !quietEnd) return false;
-  const s = toMin(quietStart);
-  const e = toMin(quietEnd);
-  if (s === e) return false;
-  return s < e ? minuteOfDay >= s && minuteOfDay < e : minuteOfDay >= s || minuteOfDay < e;
-}
-
-/** Moves a time out of quiet hours to the end of the quiet window. */
-export function respectQuiet(hhmm: string, prefs: Pick<NotificationPrefsRow, 'quiet_start' | 'quiet_end'>): string {
-  return inQuietHours(toMin(hhmm), prefs.quiet_start, prefs.quiet_end) ? (prefs.quiet_end as string) : hhmm;
 }
 
 interface Planned {

@@ -81,3 +81,13 @@ export async function currentSession() {
   const { data } = await supabase.auth.getSession();
   return data.session;
 }
+
+/**
+ * Apple / Google sign-in (prepared, not enabled in the UI yet).
+ * Wire this to `expo-apple-authentication` (identityToken) or Google Sign-In
+ * (idToken) once provider credentials and native configuration exist, then
+ * enable the provider in Supabase Auth. See README → "Apple & Google sign-in".
+ */
+export async function signInWithIdToken(provider: 'apple' | 'google', token: string, nonce?: string) {
+  return wrap(requireSupabase().auth.signInWithIdToken({ provider, token, nonce }));
+}

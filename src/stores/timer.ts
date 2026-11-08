@@ -9,13 +9,10 @@ import { kvGet, kvSet } from '../db/client';
  * focus time = sum of completed focus segments + current running segment.
  * Breaks and paused time never count as focus.
  */
-export type TimerMode = 'pomodoro' | 'stopwatch';
-export type TimerPhase = 'idle' | 'focus' | 'break';
+import { breakElapsedMs, focusElapsedMs, remainingMs, type TimerMode, type TimerPhase, type TimerSettings } from '../domain/timer';
 
-export interface TimerSettings {
-  focusMinutes: number;
-  breakMinutes: number;
-}
+export { breakElapsedMs, focusElapsedMs, remainingMs };
+export type { TimerMode, TimerPhase, TimerSettings };
 
 export interface TimerState {
   mode: TimerMode;
@@ -48,23 +45,6 @@ const initial: TimerState = {
   settings: { focusMinutes: 25, breakMinutes: 5 },
   completedPomodoros: 0,
 };
-
-export function focusElapsedMs(s: TimerState, now = Date.now()): number {
-  const running = s.phase === 'focus' && s.running && s.segmentStartedAt ? now - s.segmentStartedAt : 0;
-  return s.accumulatedFocusMs + Math.max(0, running);
-}
-
-export function breakElapsedMs(s: TimerState, now = Date.now()): number {
-  const running = s.phase === 'break' && s.running && s.breakStartedAt ? now - s.breakStartedAt : 0;
-  return s.breakAccumulatedMs + Math.max(0, running);
-}
-
-/** Milliseconds remaining in the current pomodoro phase (null for stopwatch). */
-export function remainingMs(s: TimerState, now = Date.now()): number | null {
-  if (s.mode !== 'pomodoro') return null;
-  if (s.phase === 'break') return s.settings.breakMinutes * 60_000 - breakElapsedMs(s, now);
-  return s.settings.focusMinutes * 60_000 - focusElapsedMs(s, now);
-}
 
 interface Actions {
   hydrate: () => void;
