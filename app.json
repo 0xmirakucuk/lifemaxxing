@@ -1,64 +1,42 @@
 {
   "expo": {
-    "name": "LifeMaxxing",
+    "name": "Lifemaxxing",
     "slug": "lifemaxxing",
-    "version": "0.1.0",
-    "scheme": "lifemaxxing",
+    "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/images/icon.png",
+    "scheme": "lifemaxxing",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#17171F",
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "app.lifemaxxing.mobile"
+      "icon": "./assets/expo.icon"
     },
     "android": {
-      "package": "app.lifemaxxing.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#17171F",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
       "expo-router",
-      "expo-sqlite",
-      "expo-secure-store",
-      "expo-font",
-      "expo-system-ui",
-      [
-        "expo-notifications",
-        {
-          "color": "#A78BFA"
-        }
-      ],
       [
         "expo-splash-screen",
         {
-          "image": "./assets/splash-icon.png",
-          "imageWidth": 160,
-          "backgroundColor": "#F6F1E9",
-          "dark": {
-            "image": "./assets/splash-icon.png",
-            "backgroundColor": "#17171F"
-          }
-        }
-      ],
-      [
-        "expo-image-picker",
-        {
-          "photosPermission": "LifeMaxxing uses your photos only if you choose a profile picture.",
-          "cameraPermission": false
+          "backgroundColor": "#208AEF",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
         }
       ]
     ],
     "experiments": {
-      "typedRoutes": false
+      "typedRoutes": true,
+      "reactCompiler": true
     }
   }
 }
