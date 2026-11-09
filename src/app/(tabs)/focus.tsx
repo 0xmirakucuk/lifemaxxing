@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, AppState, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTabBarInset } from '../../components/FloatingTabBar';
 import { Illustration } from '../../components/Illustration';
 import { Button, Chip, ChipRow, Field, IconButton, ProgressRing, Segmented, Sheet, Txt } from '../../components/ui';
 import { kvGet, kvSet } from '../../db/client';
@@ -31,6 +32,7 @@ function fmt(ms: number): string {
 export default function Focus() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const tabInset = useTabBarInset();
   const { height: winH, width: winW } = useWindowDimensions();
   const ringSize = Math.round(Math.min(260, winW - 80, winH * 0.32));
   const params = useLocalSearchParams<{ goalId?: string; eventId?: string; minutes?: string }>();
@@ -281,7 +283,7 @@ export default function Focus() {
           </Txt>
         ) : null}
 
-        <View style={[styles.controls, { paddingBottom: spacing.xl }]}>
+        <View style={[styles.controls, { paddingBottom: tabInset + spacing.sm }]}>
           {idle ? <Button title={t.mode === 'pomodoro' ? 'Start focus' : 'Start stopwatch'} icon="play" variant="peach" onPress={start} style={{ flex: 1 }} /> : null}
           {!idle && !isBreak ? (
             <>

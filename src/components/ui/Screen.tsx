@@ -3,6 +3,7 @@ import React from 'react';
 import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/ThemeProvider';
+import { useTabBarInset } from '../FloatingTabBar';
 import { spacing } from '../../theme/tokens';
 import { IconButton } from './Button';
 import { Txt } from './Txt';
@@ -21,11 +22,13 @@ interface Props {
 export function Screen({ children, scroll = true, padded = true, edgesTop = true, contentStyle, keyboard, onRefresh, bottomInset = 32 }: Props) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  // Inside the tab navigator, leave room for the floating tab bar.
+  const tabInset = useTabBarInset();
   const [refreshing, setRefreshing] = React.useState(false);
   const pad: ViewStyle = {
     paddingTop: edgesTop ? insets.top + spacing.sm : 0,
     paddingHorizontal: padded ? spacing.xl : 0,
-    paddingBottom: insets.bottom + bottomInset,
+    paddingBottom: tabInset ? tabInset + bottomInset : insets.bottom + bottomInset,
   };
   const body = scroll ? (
     <ScrollView
