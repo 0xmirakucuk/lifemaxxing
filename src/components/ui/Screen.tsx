@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/ThemeProvider';
 import { useTabBarInset } from '../FloatingTabBar';
 import { AccentGlow } from '../glass/AccentGlow';
+import { useTopBarInset } from '../TopBar';
 import { spacing } from '../../theme/tokens';
 import { IconButton } from './Button';
 import { Txt } from './Txt';
@@ -25,9 +26,11 @@ export function Screen({ children, scroll = true, padded = true, edgesTop = true
   const insets = useSafeAreaInsets();
   // Inside the tab navigator, leave room for the floating tab bar.
   const tabInset = useTabBarInset();
+  // Under the shared glass top bar, start content below it.
+  const topBarInset = useTopBarInset();
   const [refreshing, setRefreshing] = React.useState(false);
   const pad: ViewStyle = {
-    paddingTop: edgesTop ? insets.top + spacing.sm : 0,
+    paddingTop: topBarInset || (edgesTop ? insets.top + spacing.sm : 0),
     paddingHorizontal: padded ? spacing.xl : 0,
     paddingBottom: tabInset ? tabInset + bottomInset : insets.bottom + bottomInset,
   };

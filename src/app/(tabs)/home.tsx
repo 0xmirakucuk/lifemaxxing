@@ -1,14 +1,13 @@
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { AreaCard } from '../../components/AreaCard';
-import { Avatar } from '../../components/Avatar';
 import { AddFab } from '../../components/AddFab';
 import { QuestCard } from '../../components/QuestCard';
 import { SyncBadge } from '../../components/SyncBadge';
 import { Card, EmptyState, Group, Icon, Pressy, ProgressBar, Screen, SectionHeader, Txt } from '../../components/ui';
 import { listAreas } from '../../db/repos/areas';
 import { upcoming } from '../../db/repos/events';
-import { getProfile, scheduleContext } from '../../db/repos/profile';
+import { scheduleContext } from '../../db/repos/profile';
 import { levelInfo } from '../../db/repos/xp';
 import { formatKey, formatTime, toDateKey } from '../../domain/dates';
 import { levelTitle } from '../../domain/levels';
@@ -36,7 +35,6 @@ export default function Home() {
     const views = buildGoalViews(today);
     const areas = listAreas();
     return {
-      profile: getProfile(),
       level: levelInfo(),
       streak: currentActivityStreak(today),
       views,
@@ -47,7 +45,7 @@ export default function Home() {
   }, [today]);
 
   if (!data) return null;
-  const { profile, level, streak, views, areas, week } = data;
+  const { level, streak, views, areas, week } = data;
   const quests = views
     .filter((v) => v.current)
     .sort((a, b) => Number(!!a.current?.complete) - Number(!!b.current?.complete) || prio(b.goal.priority) - prio(a.goal.priority));
@@ -57,31 +55,25 @@ export default function Home() {
   return (
     <View style={{ flex: 1 }}>
     <Screen onRefresh={() => syncManager.syncNow()}>
-      {/* Header: avatar locked to the left edge, streak to the right */}
-      <View style={styles.header}>
-        <Pressy onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="Open profile">
-          <Avatar uri={profile?.avatar_url} name={profile?.display_name} size={40} />
-        </Pressy>
+      <SyncBadge />
+
+      {/* One-line progress for today, streak locked to the right */}
+      <View style={styles.today}>
+        <View style={{ flex: 1 }} accessibilityLabel={quests.length ? `${done} of ${quests.length} quests done today` : 'No quests today'}>
+          <ProgressBar ratio={quests.length ? done / quests.length : 0} height={6} />
+        </View>
+        {quests.length ? (
+          <Txt variant="subhead" tone="muted" style={styles.num}>
+            {done}/{quests.length}
+          </Txt>
+        ) : null}
         <View style={styles.streak} accessibilityLabel={`${streak} day activity streak`}>
           <Icon name="flame" size={16} color={c.accent} />
-          <Txt variant="subhead" tone="muted">
+          <Txt variant="subhead" tone="muted" style={styles.num}>
             {streak}
           </Txt>
         </View>
       </View>
-      <SyncBadge />
-
-      {/* One-line progress for today */}
-      {quests.length ? (
-        <View style={styles.today} accessibilityLabel={`${done} of ${quests.length} quests done today`}>
-          <View style={{ flex: 1 }}>
-            <ProgressBar ratio={done / quests.length} height={6} />
-          </View>
-          <Txt variant="subhead" tone="muted" style={styles.num}>
-            {done}/{quests.length}
-          </Txt>
-        </View>
-      ) : null}
 
       {/* Today's quests */}
       <SectionHeader title="Today’s quests" action="All goals" onAction={() => router.push('/goals')} />
@@ -222,7 +214,6 @@ function Stat({ label, value }: { label: string; value: string }) {
 const prio = (p: string) => (p === 'high' ? 2 : p === 'medium' ? 1 : 0);
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.lg },
   streak: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: 44 },
   today: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   num: { fontVariant: ['tabular-nums'] },

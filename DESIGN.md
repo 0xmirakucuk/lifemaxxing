@@ -15,7 +15,7 @@ bu belgeyle çelişirse belge kazanır ve kod güncellenir.
 | Arka plan | Nötr soğuk gri + üst köşede tek, statik, çok soluk accent ışıması |
 | Renk | Tek accent (lavanta). Alanlar (Beden, Zihin…) renkle değil ikon + etiketle ayrışır |
 | Liste yapısı | Gruplanmış liste: bölüm başına tek yüzey, satırlar arası hairline ayraç |
-| Cam kapsamı | Sadece navigasyon: tab bar, FAB, bottom sheet |
+| Cam kapsamı | Sadece navigasyon: üst bar, tab bar, FAB, bottom sheet |
 | Tipografi | Tek aile (sistem fontu), 6 boyut, tabular rakamlar |
 | Ekleme akışı | FAB → cam bottom sheet (tür seçimi + form) |
 | Koyu tema | Koyu lacivert-gri; derinlik açıklık farkıyla |
@@ -158,9 +158,10 @@ Sıradaki                                   ← caption, textSecondary
 
 | Cam | Cam değil |
 |---|---|
-| Tab bar (iOS 26'da native, scroll'da küçülür) | Ekran başlığı (zeminde büyük başlık) |
-| FAB (tek, accent tint'li) | Gruplu listeler, grafikler |
-| Bottom sheet | Segment kontrol, filtreler, chip'ler |
+| Üst bar: avatar · arama kapsülü · Analytics · Achievements (Odak hariç tüm sekmelerde) | Ekran başlığı (zeminde büyük başlık) |
+| Tab bar | Gruplu listeler, grafikler |
+| FAB (tek, accent tint'li) | Segment kontrol, filtreler, chip'ler |
+| Bottom sheet | |
 
 - Camın üstüne cam konmaz. Sheet içindeki kontroller düz yüzey ya da metin olur.
 - Ekranda en fazla **bir** tint'li cam vardır: FAB.
@@ -214,8 +215,8 @@ Her etkileşimli eleman en az şu durumlara sahiptir:
 
 ```
 [accentGlow]
-(avatar)                                🔥 14   ← avatar sola, seri sağa kilitli
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━──────── 2/7   ← tek satır ilerleme (accent + track)
+[(avatar) (  Search      ) (▥) (🏆)]     ← cam üst bar
+━━━━━━━━━━━━━━━━━━━━━━━━━━──── 2/7  🔥 14  ← ilerleme + seri, sağa kilitli
 
 Bugünün görevleri
 ┌ gruplu liste ┐
@@ -286,6 +287,7 @@ Tamamlanan
 | Sistem fontu | Fraunces/Inter ve `@expo-google-fonts/*` kaldırıldı; `fontWeight` kullanılır |
 | Cam primitive'i | `src/components/glass/GlassSurface.tsx` + `useGlassCapability.ts` |
 | Accent ışıması | `src/components/glass/AccentGlow.tsx`, `Screen` içinde |
+| Cam üst bar + arama | `src/components/TopBar.tsx`, `src/app/search.tsx`, `src/app/(tabs)/_layout.tsx` |
 | Cam tab bar | `src/components/FloatingTabBar.tsx` |
 | Cam bottom sheet | `src/components/ui/Sheet.tsx` (kenarlardan içeride yüzen) |
 | FAB → ekleme sheet'i | `src/components/AddFab.tsx` (Bugün ekranında) |
