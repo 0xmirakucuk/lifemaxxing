@@ -3,7 +3,7 @@
 **Hedef:** sakin, temiz ve taranabilir bir arayüz. Liquid Glass yalnızca navigasyonda kullanılır,
 geri kalan her şey nötr zemin, tek vurgu rengi ve güçlü tipografiyle taşınır.
 
-Bu belge alınmış kararların tek kaynağıdır. Token'lar `src/constants/theme.ts` içinde yaşar;
+Bu belge alınmış kararların tek kaynağıdır. Token'lar `src/theme/tokens.ts` içinde yaşar;
 bu belgeyle çelişirse belge kazanır ve kod güncellenir.
 
 ---
@@ -281,17 +281,20 @@ Tamamlanan
 
 ## 11. Mevcut koddan geçiş
 
-Bu kararlar mevcut kodun bir kısmını geçersiz kılıyor:
+Bu kararlar mevcut kodun bir kısmını değiştiriyor. Henüz uygulanmadı:
 
 | Şu an | Olacak |
 |---|---|
-| `AmbientBackground` (hareketli 4 blob) | `AccentGlow` (tek statik radial) |
-| `Pillars` renkleri, renkli ikon kutuları | Gri ikon, renksiz; `Pillars` yalnızca etiket + ikon |
-| `PillarSummary` (kart içinde kart) | Kaldırılır |
-| `HabitCard` (ayrı kartlar) | `GroupedList` + `HabitRow` |
-| `GlassHeader` (3 cam parça) | Zeminde büyük başlık + tek satır ilerleme |
-| `GlassFabMenu` (damla menü) | `GlassFab` + `GlassSheet` |
-| Cam segment kontrol (İlerleme) | Düz segment kontrol |
-| İlerleme grafiğinde gradient | Tek accent + track |
-| `ThemedText` 7 stil, Rounded font | 6 stil, tek aile |
-| Renk token'ları | Bölüm 1.2'deki palet |
+| `src/theme/tokens.ts` — krem/lavanta palet, `peach` ikincil renk | Bölüm 1.2'deki palet; `peach` kalkar, `success` = `accent` |
+| Accent lavanta (`#7651BD` / `#A78BFA`) | Accent yeşil (`#16A34A` / `#30C26A`) |
+| `fonts`: Fraunces (serif başlık) + Inter | Tek aile: sistem fontu. Fraunces ve `@expo-google-fonts/*` kalkar |
+| `type` ölçeği (`hero`, `display`…) | Bölüm 2'deki 6 stil |
+| `Card` ile ayrı ayrı kartlar (`QuestCard`, `AreaCard`…) | Gruplanmış liste (bölüm 4.1); kart içinde kart yok |
+| Alan renkleri (area color dolguları) | Gri ikon + etiket; renk yalnızca accent |
+| `FloatingTabBar` (opak `tabBar` dolgusu) | Cam tab bar (`GlassSurface`), iOS 26'da native |
+| `Sheet` (opak) | Cam bottom sheet; `goal/new` modal'ı FAB → sheet akışına taşınır |
+| `BarChart` | Tek accent + track, gradient yok |
+
+Liquid Glass bileşenlerinin (`GlassSurface`, `GlassGroup`, `GlassButton`, `useGlassCapability`)
+ilk uygulaması `070c5e1` commit'inde duruyor; geçişte buradan alınabilir. Gereken paketler:
+`expo-glass-effect`, `expo-blur`.
