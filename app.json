@@ -55,7 +55,8 @@
           "photosPermission": "LifeMaxxing uses your photos only if you choose a profile picture.",
           "cameraPermission": false
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": false
