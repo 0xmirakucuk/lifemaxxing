@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { GoalActionsSheet } from '../../components/GoalActionsSheet';
 import { QuestCard } from '../../components/QuestCard';
 import { SwipeableGoalRow } from '../../components/SwipeableGoalRow';
-import { Button, Chip, ChipRow, EmptyState, Field, Screen, Segmented, Txt } from '../../components/ui';
+import { Button, Chip, ChipRow, EmptyState, Screen, Segmented, Txt } from '../../components/ui';
 import { kvGet, kvSet } from '../../db/client';
 import { listAreas } from '../../db/repos/areas';
 import { listTags, tagsForGoal } from '../../db/repos/goals';
@@ -22,7 +22,6 @@ export default function Goals() {
   useTopBarAdd('New goal', () => router.push('/goal/new'));
   const [areaId, setAreaId] = useState<string | null>(null);
   const [tagId, setTagId] = useState<string | null>(null);
-  const [query, setQuery] = useState('');
   const [menuFor, setMenuFor] = useState<GoalView | null>(null);
   const [showHint, setShowHint] = useState(() => !kvGet('hint_swipe_goals'));
   const data = useData(() => ({
@@ -33,13 +32,11 @@ export default function Goals() {
   if (!data) return null;
 
   const tagged = tagId ? new Set(data.views.filter((v) => tagsForGoal(v.goal.id).some((t) => t.id === tagId)).map((v) => v.goal.id)) : null;
-  const q = query.trim().toLowerCase();
   const visible = data.views.filter((v) => {
     if (filter === 'archived' ? !v.goal.archived_at : v.goal.archived_at) return false;
     if (filter === 'today' && !v.current) return false;
     if (areaId && v.goal.area_id !== areaId) return false;
     if (tagged && !tagged.has(v.goal.id)) return false;
-    if (q && !v.goal.title.toLowerCase().includes(q)) return false;
     return true;
   });
   const groups = new Map<string, typeof visible>();
@@ -50,11 +47,6 @@ export default function Goals() {
 
   return (
     <Screen>
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: spacing.lg }}>
-        <Txt variant="display" style={{ flex: 1 }} accessibilityRole="header">
-          Goals
-        </Txt>
-      </View>
       <Segmented<Filter>
         options={[
           { value: 'active', label: 'Active' },
@@ -64,9 +56,7 @@ export default function Goals() {
         value={filter}
         onChange={setFilter}
       />
-      <View style={{ marginTop: spacing.md }}>
-        <Field placeholder="Search goals" value={query} onChangeText={setQuery} clearButtonMode="while-editing" />
-      </View>
+      <View style={{ height: spacing.md }} />
       {data.areas.length ? (
         <View style={{ marginBottom: spacing.sm }}>
           <ChipRow>

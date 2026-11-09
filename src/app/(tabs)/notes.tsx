@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTopBarAdd } from '../../stores/topBar';
 import { StyleSheet, View } from 'react-native';
-import { Card, Chip, ChipRow, EmptyState, Field, Icon, Pressy, Screen, Sheet, Txt } from '../../components/ui';
+import { Card, Chip, ChipRow, EmptyState, Icon, Pressy, Screen, Sheet, Txt } from '../../components/ui';
 import { listAreas } from '../../db/repos/areas';
 import { listTags } from '../../db/repos/goals';
 import { createNote, listNotes, noteCategories } from '../../db/repos/notes';
@@ -15,7 +15,6 @@ import { radii, spacing } from '../../theme/tokens';
 export default function Notes() {
   const { c } = useTheme();
   const today = useToday();
-  const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string | null>(null);
   const [tagId, setTagId] = useState<string | null>(null);
   const [areaId, setAreaId] = useState<string | null>(null);
@@ -24,12 +23,12 @@ export default function Notes() {
 
   const data = useData(
     () => ({
-      notes: listNotes({ search: query, category: category ?? undefined, tagId: tagId ?? undefined, areaId: areaId ?? undefined }),
+      notes: listNotes({ category: category ?? undefined, tagId: tagId ?? undefined, areaId: areaId ?? undefined }),
       categories: noteCategories(),
       tags: listTags(),
       areas: listAreas(),
     }),
-    [query, category, tagId, areaId],
+    [category, tagId, areaId],
   );
   if (!data) return null;
   const areaById = new Map(data.areas.map((a) => [a.id, a]));
@@ -41,16 +40,10 @@ export default function Notes() {
     router.push({ pathname: '/note/[id]', params: { id: n.id, fresh: '1' } });
   };
 
-  const filtering = !!(query || category || tagId || areaId);
+  const filtering = !!(category || tagId || areaId);
 
   return (
     <Screen>
-      <View style={styles.head}>
-        <Txt variant="display" style={{ flex: 1 }} accessibilityRole="header">
-          Notes
-        </Txt>
-      </View>
-      <Field placeholder="Search notes" value={query} onChangeText={setQuery} clearButtonMode="while-editing" returnKeyType="search" />
       {data.categories.length || data.areas.length ? (
         <View style={{ marginBottom: spacing.sm }}>
           <ChipRow>
@@ -98,7 +91,7 @@ export default function Notes() {
         <EmptyState
           icon="book-outline"
           title={filtering ? 'No matching notes' : 'Your private notebook'}
-          message={filtering ? 'Try another search or filter.' : 'Journal, reflect, plan. Everything stays on your device and syncs privately.'}
+          message={filtering ? 'Try another filter.' : 'Journal, reflect, plan. Everything stays on your device and syncs privately.'}
           action={filtering ? undefined : 'Write a note'}
           onAction={() => create()}
         />
@@ -147,7 +140,6 @@ export default function Notes() {
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.lg },
   tpl: { width: 116, padding: spacing.md, borderRadius: radii.md, borderWidth: 1, gap: spacing.sm },
   noteHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.lg, borderBottomWidth: StyleSheet.hairlineWidth },

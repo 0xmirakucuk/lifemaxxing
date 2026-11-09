@@ -218,9 +218,6 @@ export default function Focus() {
       <Illustration cover={isBreak ? 'forest' : 'aurora'} style={StyleSheet.absoluteFill} dim />
       <View style={{ flex: 1, paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.xl }}>
         <View style={styles.top}>
-          <Txt variant="display" tone="light" style={{ flex: 1 }} accessibilityRole="header">
-            Focus
-          </Txt>
           <IconButton icon="time-outline" label="Session history" tone="glass" onPress={() => router.push('/focus/history')} />
         </View>
         <View pointerEvents={idle ? 'auto' : 'none'} style={{ opacity: idle ? 1 : 0.5, marginTop: spacing.md }}>
@@ -354,7 +351,7 @@ function SettingStepper({ label, value, onMinus, onPlus }: { label: string; valu
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center' },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 200 },
   settings: { flexDirection: 'row', justifyContent: 'space-around', marginBottom: spacing.lg },
   stepper: { alignItems: 'center', gap: spacing.xs },

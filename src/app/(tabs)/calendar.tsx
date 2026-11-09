@@ -46,9 +46,6 @@ export default function Calendar() {
   return (
     <Screen>
       <View style={styles.head}>
-        <Txt variant="display" style={{ flex: 1 }} accessibilityRole="header">
-          Calendar
-        </Txt>
         {selected !== today ? (
           <Txt variant="bodyMedium" tone="accent" onPress={() => { setSelected(today); setMonth(startOfMonth(today)); }} accessibilityRole="button" style={{ marginRight: spacing.md }}>
             Today
@@ -130,7 +127,7 @@ export default function Calendar() {
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.lg },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', marginBottom: spacing.sm },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   strip: { flexDirection: 'row', gap: 6, marginTop: spacing.md },
   dayCell: { flex: 1, alignItems: 'center', paddingVertical: spacing.sm, borderRadius: radii.md, borderWidth: 1 },
