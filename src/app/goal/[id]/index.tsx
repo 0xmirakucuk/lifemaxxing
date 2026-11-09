@@ -1,12 +1,13 @@
 import { goBack } from '../../../services/nav';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActionSheetIOS, Alert, Platform, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import { BarChart } from '../../../components/BarChart';
+import { GoalActionsSheet } from '../../../components/GoalActionsSheet';
 import { Illustration } from '../../../components/Illustration';
 import { progressLabel } from '../../../components/QuestCard';
 import { Button, Card, Chip, ChipRow, EmptyState, Field, Icon, IconButton, Pressy, ProgressBar, Screen, ScreenHeader, SectionHeader, Txt } from '../../../components/ui';
-import { addMilestone, deleteGoal, deleteMilestone, getGoalFull, moveMilestone, renameMilestone, setGoalArchived, toggleMilestone } from '../../../db/repos/goals';
+import { addMilestone, deleteMilestone, getGoalFull, moveMilestone, renameMilestone, toggleMilestone } from '../../../db/repos/goals';
 import { logsForGoal } from '../../../db/repos/logs';
 import { toLog, toMilestone } from '../../../db/repos/mappers';
 import { createNote, listNotes } from '../../../db/repos/notes';
@@ -18,7 +19,6 @@ import { goalStreak } from '../../../domain/streaks';
 import { buildGoalViews } from '../../../features/goalViews';
 import { completeNextMilestone, quickAdd, toggleBinary } from '../../../features/quickLog';
 import { useData, useToday } from '../../../hooks/useData';
-import { toast } from '../../../stores/ui';
 import { useTheme } from '../../../theme/ThemeProvider';
 import { radii, spacing } from '../../../theme/tokens';
 
@@ -29,6 +29,7 @@ export default function GoalDetail() {
   const { c } = useTheme();
   const today = useToday();
   const [newMs, setNewMs] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
   const [renaming, setRenaming] = useState<{ id: string; title: string } | null>(null);
 
   const data = useData(() => {
@@ -61,43 +62,10 @@ export default function GoalDetail() {
   const recent = hist.slice(-12);
   const isTime = ['minutes', 'hours'].includes(unit.toLowerCase());
 
-  const menu = () => {
-    const archiveLabel = goal.archived_at ? 'Restore from archive' : 'Archive';
-    const run = (i: number) => {
-      if (i === 0) router.push(`/goal/${id}/edit`);
-      if (i === 1) {
-        setGoalArchived(id, !goal.archived_at);
-        toast(goal.archived_at ? 'Goal restored' : 'Goal archived', 'success');
-      }
-      if (i === 2)
-        Alert.alert('Delete this goal?', 'Its milestones and progress history will be deleted and earned XP removed. This can’t be undone.', [
-          { text: 'Cancel', style: 'cancel' },
-          {
-            text: 'Delete',
-            style: 'destructive',
-            onPress: () => {
-              deleteGoal(id);
-              toast('Goal deleted', 'info');
-              goBack();
-            },
-          },
-        ]);
-    };
-    if (Platform.OS === 'ios') {
-      ActionSheetIOS.showActionSheetWithOptions({ options: ['Edit', archiveLabel, 'Delete', 'Cancel'], destructiveButtonIndex: 2, cancelButtonIndex: 3 }, run);
-    } else {
-      Alert.alert(goal.title, undefined, [
-        { text: 'Edit', onPress: () => run(0) },
-        { text: archiveLabel, onPress: () => run(1) },
-        { text: 'Delete', style: 'destructive', onPress: () => run(2) },
-        { text: 'Cancel', style: 'cancel' },
-      ]);
-    }
-  };
-
   return (
     <Screen keyboard>
-      <ScreenHeader right={<IconButton icon="ellipsis-horizontal" label="Goal options" onPress={menu} />} />
+      <ScreenHeader right={<IconButton icon="ellipsis-horizontal" label="Goal options" onPress={() => setMenuOpen(true)} />} />
+      {menuOpen ? <GoalActionsSheet goal={goal} unit={unit} onClose={() => setMenuOpen(false)} onDeleted={goBack} /> : null}
 
       <View style={styles.banner}>
         <Illustration cover={view.area?.cover ?? 'cosmos'} tint={accent} style={StyleSheet.absoluteFill} dim />

@@ -1,11 +1,15 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { GoalActionsSheet } from '../../components/GoalActionsSheet';
 import { QuestCard } from '../../components/QuestCard';
+import { SwipeableGoalRow } from '../../components/SwipeableGoalRow';
 import { Button, Chip, ChipRow, EmptyState, Field, IconButton, Screen, Segmented, Txt } from '../../components/ui';
+import { kvGet, kvSet } from '../../db/client';
 import { listAreas } from '../../db/repos/areas';
 import { listTags, tagsForGoal } from '../../db/repos/goals';
-import { buildGoalViews } from '../../features/goalViews';
+import { confirmDeleteGoal, toggleArchiveGoal } from '../../features/goalActions';
+import { buildGoalViews, type GoalView } from '../../features/goalViews';
 import { useData, useToday } from '../../hooks/useData';
 import { spacing } from '../../theme/tokens';
 
@@ -17,6 +21,8 @@ export default function Goals() {
   const [areaId, setAreaId] = useState<string | null>(null);
   const [tagId, setTagId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [menuFor, setMenuFor] = useState<GoalView | null>(null);
+  const [showHint, setShowHint] = useState(() => !kvGet('hint_swipe_goals'));
   const data = useData(() => ({
     views: buildGoalViews(today, { includeArchived: true }),
     areas: listAreas(),
@@ -80,6 +86,20 @@ export default function Goals() {
         </View>
       ) : null}
 
+      {showHint && visible.length > 0 ? (
+        <Txt
+          variant="caption"
+          tone="muted"
+          style={{ marginTop: spacing.sm }}
+          onPress={() => {
+            kvSet('hint_swipe_goals', '1');
+            setShowHint(false);
+          }}
+          accessibilityHint="Dismisses this tip"
+        >
+          Tip: swipe a goal left for quick actions. Tap to dismiss.
+        </Txt>
+      ) : null}
       {visible.length === 0 ? (
         <EmptyState
           icon="flag-outline"
@@ -95,12 +115,34 @@ export default function Goals() {
               {name}
             </Txt>
             {vs.map((v) => (
-              <QuestCard key={v.goal.id} view={v} compact />
+              <SwipeableGoalRow
+                key={v.goal.id}
+                label={v.goal.title}
+                onOpen={() => {
+                  if (!showHint) return;
+                  kvSet('hint_swipe_goals', '1');
+                  setShowHint(false);
+                }}
+                actions={[
+                  { key: 'more', label: 'More', icon: 'ellipsis-horizontal', tone: 'neutral', onPress: () => setMenuFor(v) },
+                  {
+                    key: 'archive',
+                    label: v.goal.archived_at ? 'Restore' : 'Archive',
+                    icon: v.goal.archived_at ? 'arrow-undo-outline' : 'archive-outline',
+                    tone: 'warn',
+                    onPress: () => toggleArchiveGoal(v.goal),
+                  },
+                  { key: 'delete', label: 'Delete', icon: 'trash-outline', tone: 'danger', onPress: () => confirmDeleteGoal(v.goal) },
+                ]}
+              >
+                <QuestCard view={v} compact flush />
+              </SwipeableGoalRow>
             ))}
           </View>
         ))
       )}
       {visible.length > 0 ? <Button title="New goal" icon="add" variant="secondary" onPress={() => router.push('/goal/new')} style={{ marginTop: spacing.lg }} /> : null}
+      <GoalActionsSheet goal={menuFor?.goal ?? null} unit={menuFor?.rule?.unit} onClose={() => setMenuFor(null)} />
     </Screen>
   );
 }

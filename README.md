@@ -208,6 +208,7 @@ PGHOST=localhost PGUSER=postgres npm run test:db
 - Local-only mode with a later upgrade to an account (local data is uploaded)
 - Six-step onboarding with suggested *and* custom Life Areas, editable goal templates, optional demo data
 - Life Areas: create, rename, color, icon, illustrated cover, reorder, archive, delete (goals kept). Detail page with goals, progress, recent activity, events and notes
+- Goals list: swipe a goal left for quick actions (More, Archive/Restore, Delete with confirmation); "More" opens a sheet with Open, Log progress, Focus timer, Schedule, Edit, Archive and Delete. Screen readers get the same actions via accessibility actions
 - Goals: quantitative, binary and milestone types; title, description, area, tags, target, unit (presets or custom), all recurrence types, start/end dates, priority, daily reminder, quick-log amounts, milestones, archive
 - Hybrid logging: one-tap quick log, a detailed log (amount, date, duration, activity, note), edit/delete, timer-generated and calendar-generated logs with source labels
 - Home dashboard: greeting, activity streak, level/XP hero, today's quests with quick actions, Life Area cards, upcoming events, weekly snapshot

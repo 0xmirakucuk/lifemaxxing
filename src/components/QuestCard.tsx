@@ -6,6 +6,7 @@ import type { GoalView } from '../features/goalViews';
 import { completeNextMilestone, quickAdd, toggleBinary } from '../features/quickLog';
 import { useTheme } from '../theme/ThemeProvider';
 import { radii, spacing } from '../theme/tokens';
+import { consumeSwipeTap } from './SwipeableGoalRow';
 import { Card, Icon, IconButton, Pressy, ProgressRing, Txt } from './ui';
 
 const TIME_UNITS = new Set(['minutes', 'hours']);
@@ -31,7 +32,7 @@ export function progressLabel(v: GoalView): string {
   return `${formatAmount(cur.value, unit)} / ${formatAmount(cur.target, unit)}`;
 }
 
-export function QuestCard({ view, compact }: { view: GoalView; compact?: boolean }) {
+export function QuestCard({ view, compact, flush }: { view: GoalView; compact?: boolean; flush?: boolean }) {
   const { c } = useTheme();
   const accent = view.area?.color ?? c.accent;
   const cur = view.current;
@@ -44,7 +45,7 @@ export function QuestCard({ view, compact }: { view: GoalView; compact?: boolean
   const isTime = TIME_UNITS.has(unit.toLowerCase());
 
   return (
-    <Card onPress={() => router.push(`/goal/${view.goal.id}`)} accessibilityLabel={`${view.goal.title}, ${progressLabel(view)}`} style={styles.card}>
+    <Card onPress={() => !consumeSwipeTap() && router.push(`/goal/${view.goal.id}`)} accessibilityLabel={`${view.goal.title}, ${progressLabel(view)}`} style={flush ? undefined : styles.card}>
       <View style={styles.row}>
         <ProgressRing ratio={ratio} size={compact ? 44 : 52} stroke={5} color={complete ? c.success : accent}>
           {complete ? (
@@ -84,7 +85,7 @@ export function QuestCard({ view, compact }: { view: GoalView; compact?: boolean
               accessibilityRole="checkbox"
               accessibilityState={{ checked: complete }}
               accessibilityLabel={complete ? `Mark ${view.goal.title} as not done` : `Mark ${view.goal.title} as done`}
-              onPress={() => toggleBinary(view)}
+              onPress={() => !consumeSwipeTap() && toggleBinary(view)}
               style={[styles.check, { borderColor: complete ? c.success : c.border, backgroundColor: complete ? c.success : 'transparent' }]}
             >
               {complete ? <Icon name="checkmark" size={20} color={c.onAccent} /> : null}
@@ -93,13 +94,13 @@ export function QuestCard({ view, compact }: { view: GoalView; compact?: boolean
           {view.goal.type === 'quantitative' && cur ? (
             <>
               {isTime && !compact ? (
-                <IconButton icon="timer-outline" label={`Start focus timer for ${view.goal.title}`} size={36} onPress={() => router.push({ pathname: '/focus', params: { goalId: view.goal.id } })} />
+                <IconButton icon="timer-outline" label={`Start focus timer for ${view.goal.title}`} size={36} onPress={() => !consumeSwipeTap() && router.push({ pathname: '/focus', params: { goalId: view.goal.id } })} />
               ) : null}
               <Pressy
                 accessibilityRole="button"
                 accessibilityLabel={`Add ${formatAmount(quick, unit)} to ${view.goal.title}`}
                 accessibilityHint="Long press for a detailed log"
-                onPress={() => quickAdd(view, quick)}
+                onPress={() => !consumeSwipeTap() && quickAdd(view, quick)}
                 onLongPress={() => router.push(`/goal/${view.goal.id}/log`)}
                 style={[styles.plus, { backgroundColor: complete ? c.surfaceAlt : c.accentSoft }]}
               >
@@ -110,7 +111,7 @@ export function QuestCard({ view, compact }: { view: GoalView; compact?: boolean
             </>
           ) : null}
           {view.goal.type === 'milestone' && view.milestones.some((m) => !m.completed_at) ? (
-            <IconButton icon="flag-outline" label="Complete next milestone" size={36} onPress={() => completeNextMilestone(view)} />
+            <IconButton icon="flag-outline" label="Complete next milestone" size={36} onPress={() => !consumeSwipeTap() && completeNextMilestone(view)} />
           ) : null}
         </View>
       </View>
