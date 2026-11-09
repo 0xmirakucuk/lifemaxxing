@@ -24,7 +24,7 @@ export interface Palette {
 }
 
 /**
- * Palette — see DESIGN.md §1. Neutral cool grays, one accent (green).
+ * Palette — see DESIGN.md §1. Neutral cool grays, one accent (lavender).
  * `peach` is kept as a key for existing call sites but now resolves to the accent,
  * so streaks, XP and timers share the single highlight color.
  */
@@ -37,14 +37,14 @@ export const palettes: Record<ColorScheme, Palette> = {
     text: '#ECEEF2',
     textMuted: '#9AA1AC',
     textFaint: '#6B727D',
-    accent: '#30C26A',
-    accentSoft: 'rgba(48,194,106,0.14)',
-    onAccent: '#06210F',
-    peach: '#30C26A',
-    peachSoft: 'rgba(48,194,106,0.14)',
+    accent: '#A78BFA',
+    accentSoft: 'rgba(167,139,250,0.16)',
+    onAccent: '#0E1014',
+    peach: '#A78BFA',
+    peachSoft: 'rgba(167,139,250,0.16)',
     border: '#262A32',
-    success: '#30C26A',
-    successSoft: 'rgba(48,194,106,0.14)',
+    success: '#A78BFA',
+    successSoft: 'rgba(167,139,250,0.16)',
     warning: '#F5A524',
     danger: '#E5484D',
     dangerSoft: 'rgba(229,72,77,0.14)',
@@ -59,14 +59,14 @@ export const palettes: Record<ColorScheme, Palette> = {
     text: '#14161A',
     textMuted: '#5B616B',
     textFaint: '#8A9099', // decoration and large text only
-    accent: '#15803D',
-    accentSoft: 'rgba(21,128,61,0.10)',
+    accent: '#7651BD',
+    accentSoft: 'rgba(118,81,189,0.10)',
     onAccent: '#FFFFFF',
-    peach: '#15803D',
-    peachSoft: 'rgba(21,128,61,0.10)',
+    peach: '#7651BD',
+    peachSoft: 'rgba(118,81,189,0.10)',
     border: '#E2E4E8',
-    success: '#15803D',
-    successSoft: 'rgba(21,128,61,0.10)',
+    success: '#7651BD',
+    successSoft: 'rgba(118,81,189,0.10)',
     warning: '#B45309',
     danger: '#D93036',
     dangerSoft: 'rgba(217,48,54,0.10)',

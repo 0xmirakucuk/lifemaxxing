@@ -8,7 +8,7 @@ import { useTheme } from '../../theme/ThemeProvider';
  */
 export function AccentGlow() {
   const { scheme } = useTheme();
-  const color = scheme === 'dark' ? 'rgba(48,194,106,0.14)' : 'rgba(22,163,74,0.10)';
+  const color = scheme === 'dark' ? 'rgba(167,139,250,0.16)' : 'rgba(118,81,189,0.10)';
   return (
     <View
       pointerEvents="none"

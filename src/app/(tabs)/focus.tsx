@@ -235,7 +235,7 @@ export default function Focus() {
         </View>
 
         <View style={styles.center}>
-          <ProgressRing ratio={ratio} size={ringSize} stroke={8} color={isBreak ? '#9AA1AC' : '#30C26A'} track="rgba(236,238,242,0.15)">
+          <ProgressRing ratio={ratio} size={ringSize} stroke={8} color={isBreak ? '#9AA1AC' : '#A78BFA'} track="rgba(236,238,242,0.15)">
             <Txt variant="label" tone="light" style={{ opacity: 0.8 }}>
               {isBreak ? 'Break' : idle ? (t.mode === 'pomodoro' ? 'Ready' : 'Stopwatch') : t.running ? 'Focusing' : 'Paused'}
             </Txt>

@@ -13,7 +13,7 @@ bu belgeyle çelişirse belge kazanır ve kod güncellenir.
 | Konu | Karar |
 |---|---|
 | Arka plan | Nötr soğuk gri + üst köşede tek, statik, çok soluk accent ışıması |
-| Renk | Tek accent (yeşil). Alanlar (Beden, Zihin…) renkle değil ikon + etiketle ayrışır |
+| Renk | Tek accent (lavanta). Alanlar (Beden, Zihin…) renkle değil ikon + etiketle ayrışır |
 | Liste yapısı | Gruplanmış liste: bölüm başına tek yüzey, satırlar arası hairline ayraç |
 | Cam kapsamı | Sadece navigasyon: tab bar, FAB, bottom sheet |
 | Tipografi | Tek aile (sistem fontu), 6 boyut, tabular rakamlar |
@@ -49,14 +49,14 @@ yalnızca tamamlanan, aktif veya kritik olan renklenir.
 | `textSecondary` | `#5B616B` | `#9AA1AC` |
 | `textTertiary` | `#8A9099` | `#6B727D` |
 | `iconMuted` (alan ikonları) | `#7A808A` | `#8A919C` |
-| `accent` | `#15803D` | `#30C26A` |
-| `onAccent` | `#FFFFFF` | `#06210F` |
-| `accentGlow` (zemin ışıması) | `#16A34A` @ %10 | `#30C26A` @ %14 |
+| `accent` | `#7651BD` | `#A78BFA` |
+| `onAccent` | `#FFFFFF` | `#0E1014` |
+| `accentGlow` (zemin ışıması) | `#7651BD` @ %10 | `#A78BFA` @ %16 |
 
 Kurallar:
 - **Saf siyah (`#000`) yok.** Koyu temada saf beyaz yalnızca `onAccent` gibi en yüksek öncelikli yerlerde kullanılır; metin `#ECEEF2`.
 - **Koyu tema bir ters çevirme değildir.** Yüzeyler zeminden bir kademe *açıktır*. Koyu temada gölge kullanılmaz, derinlik açıklık farkıyla verilir.
-- Açık temada accent `#15803D`: beyaz metinle ve küçük accent metinle de kontrast ≥ 4.5:1.
+- Açık temada accent `#7651BD`: beyaz metinle ve küçük accent metinle de kontrast ≥ 4.5:1.
 
 ### 1.3 Semantik renkler
 
@@ -214,11 +214,10 @@ Her etkileşimli eleman en az şu durumlara sahiptir:
 
 ```
 [accentGlow]
-Pazartesi, 9 Kasım                          ← caption
-Bugün                                       ← largeTitle
+(avatar)                                🔥 14   ← avatar sola, seri sağa kilitli
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━──────── 2/7   ← tek satır ilerleme (accent + track)
 
-Sıradaki
+Bugünün görevleri
 ┌ gruplu liste ┐
 Tamamlanan
 ┌ gruplu liste ┐
@@ -226,8 +225,8 @@ Tamamlanan
 [      cam tab bar      ]
 ```
 
+- Tarih ve selamlama ("Good evening, …") yok; ekran doğrudan görevlerle başlar.
 - Alan özeti kartı **yok**; alan bilgisi satır alt metninde yer alır.
-- Seri ("12 gün") başlığın sağ tarafında `subhead` + küçük alev ikonu olarak, kenara kilitli durur.
 
 ### 8.2 İlerleme
 

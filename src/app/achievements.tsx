@@ -37,7 +37,7 @@ export default function Achievements() {
           <Txt variant="quote" tone="light" style={{ opacity: 0.9, marginBottom: spacing.md }}>
             {levelTitle(level.level)}
           </Txt>
-          <ProgressBar ratio={level.ratio} color="#30C26A" track="rgba(236,238,242,0.22)" />
+          <ProgressBar ratio={level.ratio} color="#A78BFA" track="rgba(236,238,242,0.22)" />
           <Txt variant="caption" tone="light" style={{ opacity: 0.85, marginTop: spacing.xs }}>
             {xpForLevel(level.level + 1) - level.xp} XP to level {level.level + 1}
           </Txt>

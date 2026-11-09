@@ -29,14 +29,6 @@ const HEADLINES = [
   'Make it a little better.',
 ];
 
-function greeting(): string {
-  const h = new Date().getHours();
-  if (h < 5) return 'Good night';
-  if (h < 12) return 'Good morning';
-  if (h < 18) return 'Good afternoon';
-  return 'Good evening';
-}
-
 export default function Home() {
   const { c } = useTheme();
   const today = useToday();
@@ -65,26 +57,17 @@ export default function Home() {
   return (
     <View style={{ flex: 1 }}>
     <Screen onRefresh={() => syncManager.syncNow()}>
-      {/* Header: date, large title, streak and avatar locked to the right edge */}
+      {/* Header: avatar locked to the left edge, streak to the right */}
       <View style={styles.header}>
-        <View style={{ flex: 1 }}>
-          <Txt variant="caption" tone="muted">
-            {formatKey(today, 'weekday')}
-          </Txt>
-          <Txt variant="hero" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} accessibilityRole="header">
-            {greeting()}
-            {profile?.display_name ? `, ${profile.display_name.split(' ')[0]}` : ''}
-          </Txt>
-        </View>
+        <Pressy onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="Open profile">
+          <Avatar uri={profile?.avatar_url} name={profile?.display_name} size={40} />
+        </Pressy>
         <View style={styles.streak} accessibilityLabel={`${streak} day activity streak`}>
           <Icon name="flame" size={16} color={c.accent} />
           <Txt variant="subhead" tone="muted">
             {streak}
           </Txt>
         </View>
-        <Pressy onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="Open profile">
-          <Avatar uri={profile?.avatar_url} name={profile?.display_name} size={40} />
-        </Pressy>
       </View>
       <SyncBadge />
 
@@ -239,7 +222,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 const prio = (p: string) => (p === 'high' ? 2 : p === 'medium' ? 1 : 0);
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.lg },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.lg },
   streak: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: 44 },
   today: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   num: { fontVariant: ['tabular-nums'] },
