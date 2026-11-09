@@ -21,7 +21,7 @@ export function Txt({ variant = 'body', tone = 'default', center, style, ...rest
     danger: c.danger,
     success: c.success,
     onAccent: c.onAccent,
-    light: '#F6F1E9',
+    light: '#ECEEF2',
   }[tone];
   return (
     <Text

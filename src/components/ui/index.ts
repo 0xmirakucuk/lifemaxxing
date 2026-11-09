@@ -11,3 +11,4 @@ export * from './Sheet';
 export * from './States';
 export * from './ToastHost';
 export * from './Txt';
+export * from './Group';

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import type { AreaInput } from '../db/repos/areas';
 import { useTheme } from '../theme/ThemeProvider';
-import { AREA_COLORS, AREA_ICONS, radii, spacing } from '../theme/tokens';
+import { AREA_ICONS, radii, spacing } from '../theme/tokens';
 import { AreaCard } from './AreaCard';
 import { COVERS, Illustration } from './Illustration';
 import { Button, ErrorState, Field, Icon, Pressy, Txt } from './ui';
@@ -42,29 +42,12 @@ export function AreaForm({ initial, submitLabel, onSubmit }: { initial: AreaInpu
             onPress={() => set({ cover: cv.key })}
             style={[styles.cover, { borderColor: v.cover === cv.key ? c.accent : 'transparent' }]}
           >
-            <Illustration cover={cv.key} tint={v.color} style={{ width: 96, height: 64, borderRadius: radii.sm }} />
+            <Illustration cover={cv.key} tint="#6B727D" style={{ width: 96, height: 64, borderRadius: radii.sm }} />
           </Pressy>
         ))}
       </ScrollView>
 
-      <Txt variant="label" tone="muted" style={styles.label}>
-        Color
-      </Txt>
-      <View style={[styles.wrap, { marginBottom: spacing.xl }]}>
-        {AREA_COLORS.map((col) => (
-          <Pressy
-            key={col}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: v.color === col }}
-            accessibilityLabel={`Color ${col}`}
-            onPress={() => set({ color: col })}
-            style={[styles.swatch, { backgroundColor: col, borderColor: v.color === col ? c.text : 'transparent' }]}
-          >
-            {v.color === col ? <Icon name="checkmark" size={18} color="#17171F" /> : null}
-          </Pressy>
-        ))}
-      </View>
-
+      {/* No color picker: areas are told apart by icon and name (DESIGN.md §1.1). Stored colors are kept. */}
       <Txt variant="label" tone="muted" style={styles.label}>
         Icon
       </Txt>

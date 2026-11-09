@@ -23,7 +23,9 @@ export function Chip({
   onLongPress?: () => void;
 }) {
   const { c } = useTheme();
-  const accent = color ?? c.accent;
+  // Area colors are not shown: one accent only (DESIGN.md §1.1).
+  void color;
+  const accent = c.accent;
   return (
     <Pressy
       accessibilityRole="button"
@@ -44,7 +46,7 @@ export function Chip({
       ]}
     >
       {icon ? <Icon name={icon} size={15} color={selected ? c.onAccent : c.textMuted} /> : null}
-      <Txt variant="caption" style={{ color: selected ? c.onAccent : c.text, fontFamily: 'Inter_500Medium' }}>
+      <Txt variant="caption" style={{ color: selected ? c.onAccent : c.text, fontWeight: '500' }}>
         {label}
       </Txt>
     </Pressy>
@@ -85,7 +87,7 @@ export function Segmented<T extends string>({
             }}
             style={[styles.segItem, active && { backgroundColor: c.surface }]}
           >
-            <Txt variant="caption" style={{ fontFamily: 'Inter_600SemiBold', color: active ? c.text : c.textMuted }}>
+            <Txt variant="caption" style={{ fontWeight: '600', color: active ? c.text : c.textMuted }}>
               {o.label}
             </Txt>
           </Pressy>

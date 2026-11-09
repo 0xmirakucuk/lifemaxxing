@@ -32,9 +32,10 @@ export function progressLabel(v: GoalView): string {
   return `${formatAmount(cur.value, unit)} / ${formatAmount(cur.target, unit)}`;
 }
 
-export function QuestCard({ view, compact, flush }: { view: GoalView; compact?: boolean; flush?: boolean }) {
+/** `grouped`: render as a plain row inside a `Group` (no card of its own). */
+export function QuestCard({ view, compact, flush, grouped }: { view: GoalView; compact?: boolean; flush?: boolean; grouped?: boolean }) {
   const { c } = useTheme();
-  const accent = view.area?.color ?? c.accent;
+  const accent = c.accent;
   const cur = view.current;
   const ratio = view.goal.type === 'milestone'
     ? view.milestones.length ? view.milestones.filter((m) => m.completed_at).length / view.milestones.length : 0
@@ -44,21 +45,22 @@ export function QuestCard({ view, compact, flush }: { view: GoalView; compact?: 
   const unit = view.rule?.unit ?? '';
   const isTime = TIME_UNITS.has(unit.toLowerCase());
 
-  return (
-    <Card onPress={() => !consumeSwipeTap() && router.push(`/goal/${view.goal.id}`)} accessibilityLabel={`${view.goal.title}, ${progressLabel(view)}`} style={flush ? undefined : styles.card}>
+  const open = () => !consumeSwipeTap() && router.push(`/goal/${view.goal.id}`);
+  const label = `${view.goal.title}, ${progressLabel(view)}`;
+  const body = (
       <View style={styles.row}>
         <ProgressRing ratio={ratio} size={compact ? 44 : 52} stroke={5} color={complete ? c.success : accent}>
           {complete ? (
             <Icon name="checkmark" size={20} color={c.success} />
           ) : (
-            <Txt variant="caption" style={{ fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>
+            <Txt variant="caption" style={{ fontWeight: '600', fontSize: 11 }}>
               {Math.min(999, Math.round(ratio * 100))}%
             </Txt>
           )}
         </ProgressRing>
         <View style={{ flex: 1, marginHorizontal: spacing.md }}>
           {view.area ? (
-            <Txt variant="label" style={{ color: accent, fontSize: 10 }} numberOfLines={1}>
+            <Txt variant="caption" tone="muted" numberOfLines={1}>
               {view.area.name}
             </Txt>
           ) : null}
@@ -104,7 +106,7 @@ export function QuestCard({ view, compact, flush }: { view: GoalView; compact?: 
                 onLongPress={() => router.push(`/goal/${view.goal.id}/log`)}
                 style={[styles.plus, { backgroundColor: complete ? c.surfaceAlt : c.accentSoft }]}
               >
-                <Txt variant="caption" style={{ color: complete ? c.textMuted : c.accent, fontFamily: 'Inter_600SemiBold' }}>
+                <Txt variant="caption" style={{ color: complete ? c.textMuted : c.accent, fontWeight: '600' }}>
                   {quickLabel(quick, unit)}
                 </Txt>
               </Pressy>
@@ -115,12 +117,24 @@ export function QuestCard({ view, compact, flush }: { view: GoalView; compact?: 
           ) : null}
         </View>
       </View>
+  );
+  if (grouped) {
+    return (
+      <Pressy onPress={open} scaleTo={0.99} accessibilityLabel={label} style={styles.groupedRow}>
+        {body}
+      </Pressy>
+    );
+  }
+  return (
+    <Card onPress={open} accessibilityLabel={label} style={flush ? undefined : styles.card}>
+      {body}
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
   card: { marginBottom: spacing.md },
+  groupedRow: { paddingVertical: spacing.md, paddingHorizontal: spacing.lg, minHeight: 56 },
   row: { flexDirection: 'row', alignItems: 'center' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 2 },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 2 },

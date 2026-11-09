@@ -73,7 +73,7 @@ export default function ChooseAreas() {
             >
               <AreaCard area={t} width="100%" height={118} />
               <View style={[styles.check, { backgroundColor: on ? c.accent : 'rgba(16,16,22,0.45)' }]}>
-                <Icon name={on ? 'checkmark' : 'add'} size={16} color={on ? c.onAccent : '#F6F1E9'} />
+                <Icon name={on ? 'checkmark' : 'add'} size={16} color={on ? c.onAccent : '#ECEEF2'} />
               </View>
             </Pressy>
           );

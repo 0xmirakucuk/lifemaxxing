@@ -1,7 +1,6 @@
 import { View } from 'react-native';
 import Svg, { Line, Rect, Text as SvgText } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeProvider';
-import { fonts } from '../theme/tokens';
 
 export interface Bar {
   label: string;
@@ -66,7 +65,7 @@ export function BarChart({
         })}
         {showLabels
           ? data.map((d, i) => (
-              <SvgText key={`l${i}`} x={i * slot + slot / 2} y={height - 6} fontSize={10} fill={c.textMuted} textAnchor="middle" fontFamily={fonts.body}>
+              <SvgText key={`l${i}`} x={i * slot + slot / 2} y={height - 6} fontSize={10} fill={c.textMuted} textAnchor="middle" fontWeight="400">
                 {d.label}
               </SvgText>
             ))
@@ -74,7 +73,7 @@ export function BarChart({
         {formatValue && data.length <= 8
           ? data.map((d, i) =>
               d.value > 0 ? (
-                <SvgText key={`v${i}`} x={i * slot + slot / 2} y={y(d.value) - 4} fontSize={10} fill={c.text} textAnchor="middle" fontFamily={fonts.medium}>
+                <SvgText key={`v${i}`} x={i * slot + slot / 2} y={y(d.value) - 4} fontSize={10} fill={c.text} textAnchor="middle" fontWeight="500">
                   {formatValue(d.value)}
                 </SvgText>
               ) : null,

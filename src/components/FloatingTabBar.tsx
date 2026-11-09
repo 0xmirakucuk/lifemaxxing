@@ -12,7 +12,8 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { haptic } from '../services/haptics';
 import { useTheme } from '../theme/ThemeProvider';
-import { fonts, spacing } from '../theme/tokens';
+import { spacing } from '../theme/tokens';
+import { GlassSurface } from './glass/GlassSurface';
 import { Icon, type IconName } from './ui/Icon';
 import { Pressy } from './ui/Pressy';
 import { Txt } from './ui/Txt';
@@ -168,18 +169,22 @@ export function FloatingTabBar({ state, emitter, navigateToTab, meta }: BottomTa
 
   if (keyboard) return null;
 
-  // Dark bar in both themes, like the reference.
-  const bar = scheme === 'dark' ? '#0E0D13' : '#1C1A24';
-  const palette = { pill: '#F6F1E9', onPill: '#17171F', idle: 'rgba(246,241,233,0.62)' };
+  // Liquid Glass bar; the selected tab is a flat neutral capsule inside it (no glass on glass).
+  const palette = {
+    pill: scheme === 'dark' ? 'rgba(255,255,255,0.10)' : 'rgba(20,22,26,0.07)',
+    onPill: c.text,
+    idle: c.textMuted,
+  };
 
   return (
     <View pointerEvents="box-none" style={[styles.host, { bottom: bottomGap(insets.bottom) }]}>
-      <View
+      <GlassSurface
         accessibilityRole="tablist"
         onLayout={(e) => {
           inner.value = e.nativeEvent.layout.width - BAR_PADDING * 2;
         }}
-        style={[styles.bar, { backgroundColor: bar, borderColor: scheme === 'dark' ? c.border : 'transparent' }]}
+        radius={TAB_BAR_HEIGHT / 2}
+        style={styles.bar}
       >
         <Animated.View pointerEvents="none" style={[styles.pill, { backgroundColor: palette.pill }, pill]} />
         {routes.map((route, index) => {
@@ -204,7 +209,7 @@ export function FloatingTabBar({ state, emitter, navigateToTab, meta }: BottomTa
             />
           );
         })}
-      </View>
+      </GlassSurface>
     </View>
   );
 }
@@ -215,16 +220,9 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: MAX_BAR_WIDTH,
     height: TAB_BAR_HEIGHT,
-    borderRadius: TAB_BAR_HEIGHT / 2,
-    borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: BAR_PADDING,
-    shadowColor: '#000',
-    shadowOpacity: 0.28,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 12,
   },
   pill: {
     position: 'absolute',
@@ -237,5 +235,5 @@ const styles = StyleSheet.create({
   press: { flex: 1, borderRadius: PILL_HEIGHT / 2, overflow: 'hidden' },
   center: { alignItems: 'center', justifyContent: 'center' },
   content: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: spacing.sm },
-  label: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 20 },
+  label: { fontWeight: '600', fontSize: 15, lineHeight: 20 },
 });

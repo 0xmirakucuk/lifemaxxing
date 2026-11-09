@@ -75,7 +75,7 @@ export function IconButton({
 }) {
   const { c } = useTheme();
   const bg = { surface: c.surfaceAlt, accent: c.accent, clear: 'transparent', glass: 'rgba(16,16,22,0.45)' }[tone];
-  const fg = color ?? (tone === 'accent' ? c.onAccent : tone === 'glass' ? '#F6F1E9' : c.text);
+  const fg = color ?? (tone === 'accent' ? c.onAccent : tone === 'glass' ? '#ECEEF2' : c.text);
   return (
     <Pressy
       accessibilityRole="button"

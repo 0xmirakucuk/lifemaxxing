@@ -37,7 +37,7 @@ export default function ManageAreas() {
   const row = (a: (typeof data.areas)[number], i: number, isArchived: boolean) => (
     <Card key={a.id} padded={false} style={{ marginBottom: spacing.sm }}>
       <View style={styles.row}>
-        <Illustration cover={a.cover} tint={a.color} style={styles.thumb} />
+        <Illustration cover={a.cover} tint="#6B727D" style={styles.thumb} />
         <View style={{ flex: 1 }}>
           <Txt variant="bodyMedium" numberOfLines={1} onPress={() => router.push(`/area/${a.id}`)}>
             {a.name}

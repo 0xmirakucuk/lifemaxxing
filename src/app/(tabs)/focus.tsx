@@ -235,13 +235,13 @@ export default function Focus() {
         </View>
 
         <View style={styles.center}>
-          <ProgressRing ratio={ratio} size={ringSize} stroke={8} color={isBreak ? '#7FD1AE' : '#F4AE79'} track="rgba(246,241,233,0.15)">
+          <ProgressRing ratio={ratio} size={ringSize} stroke={8} color={isBreak ? '#9AA1AC' : '#30C26A'} track="rgba(236,238,242,0.15)">
             <Txt variant="label" tone="light" style={{ opacity: 0.8 }}>
               {isBreak ? 'Break' : idle ? (t.mode === 'pomodoro' ? 'Ready' : 'Stopwatch') : t.running ? 'Focusing' : 'Paused'}
             </Txt>
             <Txt
               tone="light"
-              style={{ fontFamily: 'Fraunces_600SemiBold', fontSize: ringSize * 0.22, lineHeight: ringSize * 0.26, fontVariant: ['tabular-nums'] }}
+              style={{ fontWeight: '700', fontSize: ringSize * 0.22, lineHeight: ringSize * 0.26, fontVariant: ['tabular-nums'] }}
               accessibilityLabel={`${t.mode === 'pomodoro' ? 'Remaining' : 'Elapsed'} ${fmt(display)}`}
               accessibilityLiveRegion="none"
               maxFontSizeMultiplier={1.2}
@@ -360,5 +360,5 @@ const styles = StyleSheet.create({
   stepper: { alignItems: 'center', gap: spacing.xs },
   stepRow: { flexDirection: 'row', alignItems: 'center' },
   controls: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
-  glassBtn: { flex: 1, backgroundColor: 'rgba(246,241,233,0.14)', borderRadius: radii.pill },
+  glassBtn: { flex: 1, backgroundColor: 'rgba(236,238,242,0.14)', borderRadius: radii.pill },
 });

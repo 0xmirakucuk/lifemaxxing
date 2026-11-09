@@ -10,7 +10,7 @@ import { createTag, listGoals, listTags } from '../../db/repos/goals';
 import { deleteNote, getNote, saveNote, setNoteTags, tagsForNote } from '../../db/repos/notes';
 import { toast } from '../../stores/ui';
 import { useTheme } from '../../theme/ThemeProvider';
-import { fonts, radii, spacing } from '../../theme/tokens';
+import { radii, spacing } from '../../theme/tokens';
 
 type Mode = 'write' | 'read';
 
@@ -188,7 +188,7 @@ export default function NoteEditor() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="always" contentContainerStyle={{ gap: spacing.xs, paddingHorizontal: spacing.md }}>
               {tools.map((t) => (
                 <Pressy key={t.a11y} onPress={t.run} accessibilityRole="button" accessibilityLabel={t.a11y} style={[styles.tool, { backgroundColor: c.surfaceAlt }]}>
-                  <Txt variant="bodyMedium" style={t.label === 'I' ? { fontStyle: 'italic' } : t.label === 'B' ? { fontFamily: fonts.semibold } : undefined}>
+                  <Txt variant="bodyMedium" style={t.label === 'I' ? { fontStyle: 'italic' } : t.label === 'B' ? { fontWeight: '600' } : undefined}>
                     {t.label}
                   </Txt>
                 </Pressy>
@@ -298,8 +298,8 @@ function NoteDetails({ id, visible, onClose }: { id: string; visible: boolean; o
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 34, marginBottom: spacing.md, padding: 0 },
-  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 25, minHeight: 300, padding: 0 },
+  title: { fontWeight: '700', fontSize: 28, lineHeight: 34, marginBottom: spacing.md, padding: 0 },
+  body: { fontWeight: '400', fontSize: 16, lineHeight: 25, minHeight: 300, padding: 0 },
   toolbar: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: spacing.sm },
   tool: { minWidth: 42, height: 38, borderRadius: radii.sm, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.sm },
 });

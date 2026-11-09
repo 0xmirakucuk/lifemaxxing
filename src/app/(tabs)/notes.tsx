@@ -81,7 +81,7 @@ export default function Notes() {
             {NOTE_TEMPLATES.map((t) => (
               <Pressy key={t.key} onPress={() => create(t.key)} accessibilityRole="button" accessibilityLabel={`New ${t.name}`} style={[styles.tpl, { backgroundColor: c.surface, borderColor: c.border }]}>
                 <Icon name={t.icon} size={20} color={c.accent} />
-                <Txt variant="caption" style={{ fontFamily: 'Inter_500Medium' }}>
+                <Txt variant="caption" style={{ fontWeight: '500' }}>
                   {t.name}
                 </Txt>
               </Pressy>

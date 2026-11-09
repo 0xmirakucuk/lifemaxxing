@@ -8,7 +8,7 @@ export interface Palette {
   text: string;
   textMuted: string;
   textFaint: string;
-  accent: string; // lavender
+  accent: string;
   accentSoft: string;
   onAccent: string;
   peach: string;
@@ -16,79 +16,92 @@ export interface Palette {
   border: string;
   success: string;
   successSoft: string;
+  warning: string;
   danger: string;
   dangerSoft: string;
   overlay: string;
   tabBar: string;
 }
 
+/**
+ * Palette — see DESIGN.md §1. Neutral cool grays, one accent (green).
+ * `peach` is kept as a key for existing call sites but now resolves to the accent,
+ * so streaks, XP and timers share the single highlight color.
+ */
 export const palettes: Record<ColorScheme, Palette> = {
   dark: {
-    bg: '#17171F',
-    bgDeep: '#101016',
-    surface: '#292733',
-    surfaceAlt: '#332F3F',
-    text: '#F6F1E9',
-    textMuted: '#C5BDCC',
-    textFaint: '#958DA0',
-    accent: '#A78BFA',
-    accentSoft: 'rgba(167,139,250,0.16)',
-    onAccent: '#17171F',
-    peach: '#F4AE79',
-    peachSoft: 'rgba(244,174,121,0.16)',
-    border: '#484353',
-    success: '#7FD1AE',
-    successSoft: 'rgba(127,209,174,0.16)',
-    danger: '#F28B8B',
-    dangerSoft: 'rgba(242,139,139,0.14)',
-    overlay: 'rgba(8,8,12,0.6)',
-    tabBar: 'rgba(23,23,31,0.96)',
+    bg: '#0E1014',
+    bgDeep: '#0A0C0F',
+    surface: '#171A20',
+    surfaceAlt: '#1F232B',
+    text: '#ECEEF2',
+    textMuted: '#9AA1AC',
+    textFaint: '#6B727D',
+    accent: '#30C26A',
+    accentSoft: 'rgba(48,194,106,0.14)',
+    onAccent: '#06210F',
+    peach: '#30C26A',
+    peachSoft: 'rgba(48,194,106,0.14)',
+    border: '#262A32',
+    success: '#30C26A',
+    successSoft: 'rgba(48,194,106,0.14)',
+    warning: '#F5A524',
+    danger: '#E5484D',
+    dangerSoft: 'rgba(229,72,77,0.14)',
+    overlay: 'rgba(5,6,8,0.55)',
+    tabBar: 'rgba(23,26,32,0.72)',
   },
   light: {
-    bg: '#F6F1E9',
-    bgDeep: '#EDE6DB',
-    surface: '#FFFFFF',
-    surfaceAlt: '#F1ECF4',
-    text: '#24212B',
-    textMuted: '#665F70',
-    textFaint: '#8A8293', // used only for non-essential decoration and large text
-    accent: '#7651BD',
-    accentSoft: 'rgba(118,81,189,0.12)',
+    bg: '#F2F3F5',
+    bgDeep: '#E8EAED',
+    surface: '#FCFCFD',
+    surfaceAlt: '#ECEDF0',
+    text: '#14161A',
+    textMuted: '#5B616B',
+    textFaint: '#8A9099', // decoration and large text only
+    accent: '#15803D',
+    accentSoft: 'rgba(21,128,61,0.10)',
     onAccent: '#FFFFFF',
-    peach: '#AD622C',
-    peachSoft: 'rgba(173,98,44,0.12)',
-    border: '#DDD6DE',
-    success: '#2E7D5B',
-    successSoft: 'rgba(46,125,91,0.12)',
-    danger: '#B3423F',
-    dangerSoft: 'rgba(179,66,63,0.10)',
-    overlay: 'rgba(36,33,43,0.45)',
-    tabBar: 'rgba(255,255,255,0.97)',
+    peach: '#15803D',
+    peachSoft: 'rgba(21,128,61,0.10)',
+    border: '#E2E4E8',
+    success: '#15803D',
+    successSoft: 'rgba(21,128,61,0.10)',
+    warning: '#B45309',
+    danger: '#D93036',
+    dangerSoft: 'rgba(217,48,54,0.10)',
+    overlay: 'rgba(20,22,26,0.35)',
+    tabBar: 'rgba(252,252,253,0.72)',
   },
 };
 
-export const spacing = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28, xxxl: 40 } as const;
-export const radii = { sm: 10, md: 16, lg: 22, xl: 28, pill: 999 } as const;
+/** 4/8 grid (DESIGN.md §3). `xl` is the screen gutter, `xxl` the gap between sections. */
+export const spacing = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 16, xxl: 32, xxxl: 48 } as const;
+/** `lg` = grouped list / card, `xl` = bottom sheet. Nested shapes: outer − inset. */
+export const radii = { sm: 12, md: 16, lg: 20, xl: 32, pill: 999 } as const;
 
-export const fonts = {
-  display: 'Fraunces_600SemiBold',
-  displayRegular: 'Fraunces_400Regular',
-  displayItalic: 'Fraunces_400Regular_Italic',
-  body: 'Inter_400Regular',
-  medium: 'Inter_500Medium',
-  semibold: 'Inter_600SemiBold',
+/**
+ * One family: the system font (SF Pro / Roboto). Weights instead of font files.
+ * See DESIGN.md §2 — six sizes: 34, 22, 17, 15, 13 (+ tabular numbers).
+ */
+export const weight = {
+  regular: { fontWeight: '400' },
+  medium: { fontWeight: '500' },
+  semibold: { fontWeight: '600' },
+  bold: { fontWeight: '700' },
 } as const;
 
 export const type = {
-  hero: { fontFamily: fonts.display, fontSize: 34, lineHeight: 40, letterSpacing: -0.5 },
-  display: { fontFamily: fonts.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.3 },
-  title: { fontFamily: fonts.display, fontSize: 22, lineHeight: 28, letterSpacing: -0.2 },
-  heading: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 22 },
-  body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
-  bodyMedium: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 22 },
-  caption: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
-  label: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16, letterSpacing: 0.6, textTransform: 'uppercase' as const },
-  quote: { fontFamily: fonts.displayItalic, fontSize: 18, lineHeight: 26 },
+  hero: { fontSize: 34, lineHeight: 40, letterSpacing: -0.8, fontWeight: '700' },
+  display: { fontSize: 34, lineHeight: 40, letterSpacing: -0.8, fontWeight: '700' },
+  title: { fontSize: 22, lineHeight: 26, letterSpacing: -0.4, fontWeight: '600' },
+  heading: { fontSize: 17, lineHeight: 22, letterSpacing: -0.2, fontWeight: '600' },
+  body: { fontSize: 17, lineHeight: 22, fontWeight: '400' },
+  bodyMedium: { fontSize: 17, lineHeight: 22, fontWeight: '500' },
+  subhead: { fontSize: 15, lineHeight: 20, fontWeight: '400' },
+  caption: { fontSize: 13, lineHeight: 18, fontWeight: '400' },
+  label: { fontSize: 13, lineHeight: 18, fontWeight: '500' },
+  quote: { fontSize: 17, lineHeight: 22, fontWeight: '400', fontStyle: 'italic' },
 } as const;
 
 export type TypeVariant = keyof typeof type;

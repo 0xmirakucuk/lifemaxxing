@@ -14,7 +14,7 @@ export default function Welcome() {
   const insets = useSafeAreaInsets();
   const continueLocally = useSession((s) => s.continueLocally);
   return (
-    <View style={[styles.root, { backgroundColor: '#17171F' }]}>
+    <View style={[styles.root, { backgroundColor: '#0E1014' }]}>
       <Illustration cover="temple" style={StyleSheet.absoluteFill} dim />
       <View style={[styles.content, { paddingBottom: insets.bottom + spacing.xl, paddingTop: insets.top + spacing.xl }]}>
         <Animated.View entering={FadeInDown.duration(600)}>
@@ -39,7 +39,7 @@ export default function Welcome() {
                 title="I already have an account"
                 variant="secondary"
                 onPress={() => router.push('/sign-in')}
-                style={{ backgroundColor: 'rgba(246,241,233,0.14)' }}
+                style={{ backgroundColor: 'rgba(236,238,242,0.14)' }}
               />
               <Button title="Continue without an account" variant="ghost" onPress={continueLocally} style={{ alignSelf: 'center' }} />
             </>

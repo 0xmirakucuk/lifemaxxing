@@ -1,7 +1,7 @@
 import React, { forwardRef } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { useTheme } from '../../theme/ThemeProvider';
-import { fonts, radii, spacing } from '../../theme/tokens';
+import { radii, spacing } from '../../theme/tokens';
 import { Txt } from './Txt';
 
 interface Props extends TextInputProps {
@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
-    fontFamily: fonts.body,
+    fontWeight: '400',
     fontSize: 16,
   },
   below: { marginTop: spacing.xs },

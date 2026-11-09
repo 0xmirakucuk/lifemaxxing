@@ -83,14 +83,14 @@ export default function AreaDetail() {
   return (
     <Screen padded={false} edgesTop={false}>
       <View style={styles.hero}>
-        <Illustration cover={area.cover} tint={area.color} style={StyleSheet.absoluteFill} dim />
+        <Illustration cover={area.cover} tint="#6B727D" style={StyleSheet.absoluteFill} dim />
         <View style={[styles.heroTop, { paddingTop: insets.top + spacing.sm }]}>
           <IconButton icon="chevron-back" label="Back" tone="glass" onPress={() => goBack()} />
           <IconButton icon="ellipsis-horizontal" label="Area options" tone="glass" onPress={menu} />
         </View>
         <View style={styles.heroBody}>
           <View style={styles.iconBadge}>
-            <Icon name={area.icon} size={18} color="#F6F1E9" />
+            <Icon name={area.icon} size={18} color="#ECEEF2" />
           </View>
           <Txt variant="hero" tone="light" accessibilityRole="header">
             {area.name}
@@ -101,7 +101,7 @@ export default function AreaDetail() {
             </Txt>
           ) : null}
           <View style={{ marginTop: spacing.md }}>
-            <ProgressBar ratio={ratio} color={area.color} track="rgba(246,241,233,0.25)" height={6} />
+            <ProgressBar ratio={ratio} track="rgba(236,238,242,0.25)" height={6} />
             <Txt variant="caption" tone="light" style={{ opacity: 0.85, marginTop: spacing.xs }}>
               {active.length ? `${Math.round(ratio * 100)}% of today’s progress · ${views.length} goals` : `${views.length} goals`}
             </Txt>
@@ -125,7 +125,7 @@ export default function AreaDetail() {
             const v = goalTitle.get(l.goal_id);
             return (
               <View key={l.id} style={styles.activity}>
-                <View style={[styles.dot, { backgroundColor: area.color }]} />
+                <View style={[styles.dot, { backgroundColor: c.textFaint }]} />
                 <Txt style={{ flex: 1 }} numberOfLines={1}>
                   {v?.goal.title} · {v?.goal.type === 'binary' ? 'done' : formatAmount(l.amount, v?.rule?.unit ?? '')}
                 </Txt>
@@ -181,7 +181,7 @@ export default function AreaDetail() {
 }
 
 const styles = StyleSheet.create({
-  hero: { height: 340, backgroundColor: '#17171F', borderBottomLeftRadius: radii.xl, borderBottomRightRadius: radii.xl, overflow: 'hidden' },
+  hero: { height: 340, backgroundColor: '#0E1014', borderBottomLeftRadius: radii.xl, borderBottomRightRadius: radii.xl, overflow: 'hidden' },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: spacing.lg },
   heroBody: { flex: 1, justifyContent: 'flex-end', padding: spacing.xl },
   iconBadge: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(16,16,22,0.4)', alignItems: 'center', justifyContent: 'center', marginBottom: spacing.sm },

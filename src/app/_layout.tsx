@@ -1,10 +1,3 @@
-import { Fraunces_400Regular } from '@expo-google-fonts/fraunces/400Regular';
-import { Fraunces_400Regular_Italic } from '@expo-google-fonts/fraunces/400Regular_Italic';
-import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
-import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
-import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
-import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
-import { useFonts } from 'expo-font';
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -26,7 +19,7 @@ installWebAlert();
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   return (
-    <View style={{ flex: 1, justifyContent: 'center', padding: spacing.xxl, backgroundColor: '#17171F' }}>
+    <View style={{ flex: 1, justifyContent: 'center', padding: spacing.xxl, backgroundColor: '#0E1014' }}>
       <Txt variant="display" tone="light">
         Something went wrong
       </Txt>
@@ -81,14 +74,6 @@ function Navigator() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({
-    Fraunces_400Regular,
-    Fraunces_400Regular_Italic,
-    Fraunces_600SemiBold,
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-  });
   const status = useSession((s) => s.status);
   const boot = useSession((s) => s.boot);
 
@@ -96,12 +81,9 @@ export default function RootLayout() {
     void boot().then(() => useTimer.getState().hydrate());
   }, [boot]);
 
-  const fontsReady = fontsLoaded || !!fontError;
   useEffect(() => {
-    if (fontsReady && status !== 'booting') SplashScreen.hideAsync().catch(() => undefined);
-  }, [fontsReady, status]);
-
-  if (!fontsReady) return null;
+    if (status !== 'booting') SplashScreen.hideAsync().catch(() => undefined);
+  }, [status]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

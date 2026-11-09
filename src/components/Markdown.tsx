@@ -59,7 +59,7 @@ function Inline({ text, tone }: { text: string; tone?: 'muted' }) {
           {m[2]}
         </Txt>,
       );
-    } else if (m[4]) parts.push(<Txt key={k++} style={{ fontFamily: 'Inter_600SemiBold' }}>{m[4]}</Txt>);
+    } else if (m[4]) parts.push(<Txt key={k++} style={{ fontWeight: '600' }}>{m[4]}</Txt>);
     else if (m[5]) parts.push(<Txt key={k++} style={{ fontStyle: 'italic' }}>{m[5]}</Txt>);
     else {
       const url = m[0];

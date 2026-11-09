@@ -49,14 +49,14 @@ yalnızca tamamlanan, aktif veya kritik olan renklenir.
 | `textSecondary` | `#5B616B` | `#9AA1AC` |
 | `textTertiary` | `#8A9099` | `#6B727D` |
 | `iconMuted` (alan ikonları) | `#7A808A` | `#8A919C` |
-| `accent` | `#16A34A` | `#30C26A` |
+| `accent` | `#15803D` | `#30C26A` |
 | `onAccent` | `#FFFFFF` | `#06210F` |
 | `accentGlow` (zemin ışıması) | `#16A34A` @ %10 | `#30C26A` @ %14 |
 
 Kurallar:
 - **Saf siyah (`#000`) yok.** Koyu temada saf beyaz yalnızca `onAccent` gibi en yüksek öncelikli yerlerde kullanılır; metin `#ECEEF2`.
 - **Koyu tema bir ters çevirme değildir.** Yüzeyler zeminden bir kademe *açıktır*. Koyu temada gölge kullanılmaz, derinlik açıklık farkıyla verilir.
-- Açık temada accent üzerindeki beyaz metin yalnızca ≥17 pt semibold kullanılır (büyük metin, kontrast ≥ 3:1). Küçük accent metin gerekiyorsa `#15803D` kullanılır.
+- Açık temada accent `#15803D`: beyaz metinle ve küçük accent metinle de kontrast ≥ 4.5:1.
 
 ### 1.3 Semantik renkler
 
@@ -279,22 +279,20 @@ Tamamlanan
 
 ---
 
-## 11. Mevcut koddan geçiş
+## 11. Koddaki karşılıklar
 
-Bu kararlar mevcut kodun bir kısmını değiştiriyor. Henüz uygulanmadı:
-
-| Şu an | Olacak |
+| Karar | Nerede |
 |---|---|
-| `src/theme/tokens.ts` — krem/lavanta palet, `peach` ikincil renk | Bölüm 1.2'deki palet; `peach` kalkar, `success` = `accent` |
-| Accent lavanta (`#7651BD` / `#A78BFA`) | Accent yeşil (`#16A34A` / `#30C26A`) |
-| `fonts`: Fraunces (serif başlık) + Inter | Tek aile: sistem fontu. Fraunces ve `@expo-google-fonts/*` kalkar |
-| `type` ölçeği (`hero`, `display`…) | Bölüm 2'deki 6 stil |
-| `Card` ile ayrı ayrı kartlar (`QuestCard`, `AreaCard`…) | Gruplanmış liste (bölüm 4.1); kart içinde kart yok |
-| Alan renkleri (area color dolguları) | Gri ikon + etiket; renk yalnızca accent |
-| `FloatingTabBar` (opak `tabBar` dolgusu) | Cam tab bar (`GlassSurface`), iOS 26'da native |
-| `Sheet` (opak) | Cam bottom sheet; `goal/new` modal'ı FAB → sheet akışına taşınır |
-| `BarChart` | Tek accent + track, gradient yok |
+| Palet, tipografi, boşluk, köşeler | `src/theme/tokens.ts` (`peach` artık accent'e eşit; `warning` eklendi) |
+| Sistem fontu | Fraunces/Inter ve `@expo-google-fonts/*` kaldırıldı; `fontWeight` kullanılır |
+| Cam primitive'i | `src/components/glass/GlassSurface.tsx` + `useGlassCapability.ts` |
+| Accent ışıması | `src/components/glass/AccentGlow.tsx`, `Screen` içinde |
+| Cam tab bar | `src/components/FloatingTabBar.tsx` |
+| Cam bottom sheet | `src/components/ui/Sheet.tsx` (kenarlardan içeride yüzen) |
+| FAB → ekleme sheet'i | `src/components/AddFab.tsx` (Bugün ekranında) |
+| Gruplu liste | `src/components/ui/Group.tsx`, `QuestCard grouped` |
+| Renksiz alanlar | `AreaCard`, `Chip` (renk yok sayılır), `AreaForm` (renk seçici kaldırıldı) |
+| Düz kart | `Card`: kenarlık ve gölge yok |
 
-Liquid Glass bileşenlerinin (`GlassSurface`, `GlassGroup`, `GlassButton`, `useGlassCapability`)
-ilk uygulaması `070c5e1` commit'inde duruyor; geçişte buradan alınabilir. Gereken paketler:
-`expo-glass-effect`, `expo-blur`.
+Henüz bu dile taşınmamış ekranlar: Goals, Calendar, Notes ve Focus listeleri hâlâ ayrı `Card` kullanıyor;
+alan/hedef detaylarındaki illüstrasyon başlıkları nötr tonla duruyor.

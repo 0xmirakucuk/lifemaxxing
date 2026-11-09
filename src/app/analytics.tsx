@@ -90,7 +90,7 @@ export default function Analytics() {
                     {gs.length ? `${Math.round(rate * 100)}%` : 'No goals'}
                   </Txt>
                 </View>
-                <ProgressBar ratio={rate} color={a.color} height={6} />
+                <ProgressBar ratio={rate} height={6} />
               </View>
             );
           })}

@@ -15,13 +15,13 @@ interface Props {
 }
 
 export function Card({ children, style, onPress, onLongPress, accessibilityLabel, padded = true, alt }: Props) {
-  const { c, scheme } = useTheme();
+  const { c } = useTheme();
+  // Flat surface: no border, no shadow (DESIGN.md §4.1). Depth comes from the surface/bg contrast.
   const base: ViewStyle = {
     backgroundColor: alt ? c.surfaceAlt : c.surface,
     borderRadius: radii.lg,
+    borderCurve: 'continuous',
     padding: padded ? spacing.lg : 0,
-    borderWidth: scheme === 'light' ? 1 : 0,
-    borderColor: c.border,
     overflow: 'hidden',
   };
   if (onPress || onLongPress) {

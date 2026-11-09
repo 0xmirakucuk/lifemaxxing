@@ -18,7 +18,7 @@ export default function Ready() {
     complete();
   };
   return (
-    <View style={{ flex: 1, backgroundColor: '#17171F' }}>
+    <View style={{ flex: 1, backgroundColor: '#0E1014' }}>
       <Illustration cover="mountains" style={StyleSheet.absoluteFill} dim />
       <View style={{ flex: 1, padding: spacing.xl, paddingBottom: insets.bottom + spacing.xl, justifyContent: 'flex-end' }}>
         <Animated.View entering={FadeInDown.duration(700)}>

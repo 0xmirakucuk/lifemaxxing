@@ -329,7 +329,7 @@ export default function GoalDetail() {
 }
 
 const styles = StyleSheet.create({
-  banner: { height: 200, borderRadius: radii.xl, overflow: 'hidden', backgroundColor: '#17171F' },
+  banner: { height: 200, borderRadius: radii.xl, overflow: 'hidden', backgroundColor: '#0E1014' },
   bannerBody: { flex: 1, justifyContent: 'flex-end', padding: spacing.xl },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   msRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.sm, paddingLeft: spacing.lg },

@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/ThemeProvider';
 import { useTabBarInset } from '../FloatingTabBar';
+import { AccentGlow } from '../glass/AccentGlow';
 import { spacing } from '../../theme/tokens';
 import { IconButton } from './Button';
 import { Txt } from './Txt';
@@ -61,6 +62,7 @@ export function Screen({ children, scroll = true, padded = true, edgesTop = true
   );
   return (
     <View style={[styles.root, { backgroundColor: c.bg }]}>
+      <AccentGlow />
       {keyboard ? (
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
           {body}
@@ -101,11 +103,11 @@ export function ScreenHeader({ title, right, onBack, subtitle }: { title?: strin
 export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return (
     <View style={styles.section}>
-      <Txt variant="title" accessibilityRole="header">
+      <Txt variant="label" tone="muted" accessibilityRole="header">
         {title}
       </Txt>
       {action && onAction ? (
-        <Txt variant="bodyMedium" tone="accent" onPress={onAction} accessibilityRole="button" suppressHighlighting>
+        <Txt variant="label" tone="accent" onPress={onAction} accessibilityRole="button" suppressHighlighting>
           {action}
         </Txt>
       ) : null}
@@ -122,6 +124,7 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
     justifyContent: 'space-between',
     marginTop: spacing.xxl,
-    marginBottom: spacing.md,
+    marginBottom: spacing.sm,
+    paddingHorizontal: spacing.xs,
   },
 });

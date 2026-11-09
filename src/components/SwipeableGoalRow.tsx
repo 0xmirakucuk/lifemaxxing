@@ -40,7 +40,7 @@ export interface SwipeAction {
 
 function Action({ a, index, count, progress }: { a: SwipeAction; index: number; count: number; progress: SharedValue<number> }) {
   const { c } = useTheme();
-  const bg = { neutral: c.surfaceAlt, warn: c.peach, danger: c.danger }[a.tone];
+  const bg = { neutral: c.surfaceAlt, warn: c.warning, danger: c.danger }[a.tone];
   const fg = a.tone === 'neutral' ? c.text : '#FFFFFF';
   // Slide in from the right, staggered.
   const style = useAnimatedStyle(() => ({
@@ -56,7 +56,7 @@ function Action({ a, index, count, progress }: { a: SwipeAction; index: number; 
         style={[styles.action, { backgroundColor: bg }]}
       >
         <Icon name={a.icon} size={22} color={fg} />
-        <Txt variant="caption" style={{ color: fg, fontFamily: 'Inter_600SemiBold', fontSize: 12 }} numberOfLines={1}>
+        <Txt variant="caption" style={{ color: fg, fontWeight: '600', fontSize: 12 }} numberOfLines={1}>
           {a.label}
         </Txt>
       </Pressy>
