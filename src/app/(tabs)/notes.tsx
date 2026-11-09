@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { useTopBarAdd } from '../../stores/topBar';
 import { StyleSheet, View } from 'react-native';
-import { Card, Chip, ChipRow, EmptyState, Field, Icon, IconButton, Pressy, Screen, Sheet, Txt } from '../../components/ui';
+import { Card, Chip, ChipRow, EmptyState, Field, Icon, Pressy, Screen, Sheet, Txt } from '../../components/ui';
 import { listAreas } from '../../db/repos/areas';
 import { listTags } from '../../db/repos/goals';
 import { createNote, listNotes, noteCategories } from '../../db/repos/notes';
@@ -19,6 +20,7 @@ export default function Notes() {
   const [tagId, setTagId] = useState<string | null>(null);
   const [areaId, setAreaId] = useState<string | null>(null);
   const [picker, setPicker] = useState(false);
+  useTopBarAdd('New note', () => setPicker(true));
 
   const data = useData(
     () => ({
@@ -47,7 +49,6 @@ export default function Notes() {
         <Txt variant="display" style={{ flex: 1 }} accessibilityRole="header">
           Notes
         </Txt>
-        <IconButton icon="add" label="New note" tone="accent" onPress={() => setPicker(true)} />
       </View>
       <Field placeholder="Search notes" value={query} onChangeText={setQuery} clearButtonMode="while-editing" returnKeyType="search" />
       {data.categories.length || data.areas.length ? (

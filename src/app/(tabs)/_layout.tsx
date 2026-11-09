@@ -2,7 +2,8 @@ import { usePathname } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
 import { View } from 'react-native';
 import { FloatingTabBar, TabInsetProvider, type TabMeta } from '../../components/FloatingTabBar';
-import { TopBar, TopBarInsetProvider } from '../../components/TopBar';
+import { TopBar } from '../../components/TopBar';
+import { TopBarInsetProvider } from '../../components/topBarInset';
 import { useTheme } from '../../theme/ThemeProvider';
 
 export const unstable_settings = { anchor: 'home' };

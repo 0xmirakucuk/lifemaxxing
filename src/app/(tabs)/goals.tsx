@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { useTopBarAdd } from '../../stores/topBar';
 import { View } from 'react-native';
 import { GoalActionsSheet } from '../../components/GoalActionsSheet';
 import { QuestCard } from '../../components/QuestCard';
 import { SwipeableGoalRow } from '../../components/SwipeableGoalRow';
-import { Button, Chip, ChipRow, EmptyState, Field, IconButton, Screen, Segmented, Txt } from '../../components/ui';
+import { Button, Chip, ChipRow, EmptyState, Field, Screen, Segmented, Txt } from '../../components/ui';
 import { kvGet, kvSet } from '../../db/client';
 import { listAreas } from '../../db/repos/areas';
 import { listTags, tagsForGoal } from '../../db/repos/goals';
@@ -18,6 +19,7 @@ type Filter = 'active' | 'today' | 'archived';
 export default function Goals() {
   const today = useToday();
   const [filter, setFilter] = useState<Filter>('active');
+  useTopBarAdd('New goal', () => router.push('/goal/new'));
   const [areaId, setAreaId] = useState<string | null>(null);
   const [tagId, setTagId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -52,7 +54,6 @@ export default function Goals() {
         <Txt variant="display" style={{ flex: 1 }} accessibilityRole="header">
           Goals
         </Txt>
-        <IconButton icon="add" label="New goal" tone="accent" onPress={() => router.push('/goal/new')} />
       </View>
       <Segmented<Filter>
         options={[

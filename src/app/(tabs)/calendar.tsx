@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { useTopBarAdd } from '../../stores/topBar';
 import { StyleSheet, View } from 'react-native';
 import { OccurrenceRow } from '../../components/OccurrenceRow';
 import { Card, EmptyState, IconButton, MonthGrid, MonthNav, Pressy, Screen, Segmented, Txt } from '../../components/ui';
@@ -19,6 +20,7 @@ export default function Calendar() {
   const ctx = scheduleContext();
   const [mode, setMode] = useState<View3>('week');
   const [selected, setSelected] = useState(today);
+  useTopBarAdd('New event', () => router.push({ pathname: '/event/new', params: { date: selected } }));
   const [month, setMonth] = useState(startOfMonth(today));
 
   const weekStart = startOfWeek(selected, ctx.weekStart);
@@ -52,7 +54,6 @@ export default function Calendar() {
             Today
           </Txt>
         ) : null}
-        <IconButton icon="add" label="New event" tone="accent" onPress={() => router.push({ pathname: '/event/new', params: { date: selected } })} />
       </View>
       <Segmented<View3>
         options={[

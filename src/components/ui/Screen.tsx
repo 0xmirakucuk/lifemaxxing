@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/ThemeProvider';
 import { useTabBarInset } from '../FloatingTabBar';
 import { AccentGlow } from '../glass/AccentGlow';
-import { useTopBarInset } from '../TopBar';
+import { useTopBarInset } from '../topBarInset';
 import { spacing } from '../../theme/tokens';
 import { IconButton } from './Button';
 import { Txt } from './Txt';

@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { AreaCard } from '../../components/AreaCard';
-import { AddFab } from '../../components/AddFab';
+import { AddSheet } from '../../components/AddSheet';
 import { QuestCard } from '../../components/QuestCard';
 import { SyncBadge } from '../../components/SyncBadge';
 import { Card, EmptyState, Group, Icon, Pressy, ProgressBar, Screen, SectionHeader, Txt } from '../../components/ui';
@@ -15,6 +16,7 @@ import { buildGoalViews } from '../../features/goalViews';
 import { currentActivityStreak, weekSnapshot } from '../../features/stats';
 import { useData, useToday } from '../../hooks/useData';
 import { syncManager } from '../../services/sync';
+import { useTopBarAdd } from '../../stores/topBar';
 import { useTheme } from '../../theme/ThemeProvider';
 import { radii, spacing } from '../../theme/tokens';
 
@@ -31,6 +33,8 @@ const HEADLINES = [
 export default function Home() {
   const { c } = useTheme();
   const today = useToday();
+  const [adding, setAdding] = useState(false);
+  useTopBarAdd('Add', () => setAdding(true));
   const data = useData(() => {
     const views = buildGoalViews(today);
     const areas = listAreas();
@@ -195,7 +199,7 @@ export default function Home() {
         </View>
       </Card>
     </Screen>
-    <AddFab />
+    <AddSheet visible={adding} onClose={() => setAdding(false)} />
     </View>
   );
 }

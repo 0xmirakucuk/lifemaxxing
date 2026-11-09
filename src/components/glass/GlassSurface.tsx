@@ -45,15 +45,20 @@ export function GlassSurface({ variant = 'regular', tint, interactive = false, r
   const fill = scheme === 'dark' ? 'rgba(31,35,43,0.55)' : 'rgba(252,252,253,0.6)';
   const edge = scheme === 'dark' ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.8)';
   return (
-    <View style={[shape, shadow, style]} {...rest}>
+    // zIndex 0 makes a stacking context; the decorative layers sit at -1 so content (incl. plain Text on web) always paints above them.
+    <View style={[shape, shadow, { zIndex: 0 }, style]} {...rest}>
       <BlurView
         intensity={variant === 'clear' ? 20 : 40}
         tint={scheme === 'dark' ? 'systemThinMaterialDark' : 'systemThinMaterialLight'}
-        style={[StyleSheet.absoluteFill, shape, { overflow: 'hidden' }]}
+        style={[StyleSheet.absoluteFill, shape, styles.layer, { overflow: 'hidden' }]}
       />
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, shape, { backgroundColor: tint ?? fill, opacity: tint ? 0.9 : 1 }]} />
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, shape, { borderWidth: StyleSheet.hairlineWidth * 2, borderColor: edge }]} />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, shape, styles.layer, { backgroundColor: tint ?? fill, opacity: tint ? 0.9 : 1 }]} />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, shape, styles.layer, { borderWidth: StyleSheet.hairlineWidth * 2, borderColor: edge }]} />
       {children}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  layer: { zIndex: -1 },
+});

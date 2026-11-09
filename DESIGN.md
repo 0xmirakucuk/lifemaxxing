@@ -15,9 +15,9 @@ bu belgeyle çelişirse belge kazanır ve kod güncellenir.
 | Arka plan | Nötr soğuk gri + üst köşede tek, statik, çok soluk accent ışıması |
 | Renk | Tek accent (lavanta). Alanlar (Beden, Zihin…) renkle değil ikon + etiketle ayrışır |
 | Liste yapısı | Gruplanmış liste: bölüm başına tek yüzey, satırlar arası hairline ayraç |
-| Cam kapsamı | Sadece navigasyon: üst bar, tab bar, FAB, bottom sheet |
+| Cam kapsamı | Sadece navigasyon: üst bar, tab bar, bottom sheet |
 | Tipografi | Tek aile (sistem fontu), 6 boyut, tabular rakamlar |
-| Ekleme akışı | FAB → cam bottom sheet (tür seçimi + form) |
+| Ekleme akışı | Üst bardaki "+" → o sekmenin eylemi (Bugün'de cam ekleme sheet'i) |
 | Koyu tema | Koyu lacivert-gri; derinlik açıklık farkıyla |
 | Doku | Yok |
 
@@ -147,7 +147,7 @@ Sıradaki                                   ← caption, textSecondary
 |---|---|
 | Gruplu liste | 20 |
 | Bottom sheet (üst köşeler) | 32 |
-| Buton, FAB, tab bar, segment, chip | Kapsül |
+| Buton, "+", tab bar, segment, chip | Kapsül |
 | İç içe şekil | `concentric(dış, boşluk)` = dış − boşluk |
 
 ---
@@ -158,13 +158,15 @@ Sıradaki                                   ← caption, textSecondary
 
 | Cam | Cam değil |
 |---|---|
-| Üst bar: avatar · arama kapsülü · Analytics · Achievements (Odak hariç tüm sekmelerde) | Ekran başlığı (zeminde büyük başlık) |
+| Üst bar: avatar · arama kapsülü · sekmenin "+"'sı (Odak hariç) | Ekran başlığı (zeminde büyük başlık) |
 | Tab bar | Gruplu listeler, grafikler |
-| FAB (tek, accent tint'li) | Segment kontrol, filtreler, chip'ler |
+| "+" (tek, accent tint'li) | Segment kontrol, filtreler, chip'ler |
 | Bottom sheet | |
 
 - Camın üstüne cam konmaz. Sheet içindeki kontroller düz yüzey ya da metin olur.
-- Ekranda en fazla **bir** tint'li cam vardır: FAB.
+- Ekranda en fazla **bir** tint'li cam vardır: üst bardaki "+".
+- Üst bar parçaları ayrı cam şekillerdir (GlassContainer yok); birleşip çizgi gibi görünmezler.
+- Arama yerinde genişler: avatar sola kayıp kaybolur, kapsül tam genişliğe uzar ve alana dönüşür, "+" dönerek "×" olur, ekran kararır ve kısayollar / sonuçlar belirir. "×" tersine çevirir.
 
 ### 5.2 Platform kademeleri
 
@@ -188,7 +190,7 @@ Her etkileşimli eleman en az şu durumlara sahiptir:
 |---|---|
 | Default | Baz renk |
 | Hover (web) | Satırda `surfacePressed`, accent'te bir ton açık |
-| Pressed | Satırda `surfacePressed`; buton/FAB'da ölçek 0.96, yaylı dönüş; accent bir ton koyu |
+| Pressed | Satırda `surfacePressed`; buton ve "+"da ölçek 0.96, yaylı dönüş; accent bir ton koyu |
 | Disabled | Opaklık %40, doygunluk sıfır, dokunma kapalı |
 | Seçili | Segment/tab'da düz `surfacePressed` kapsül; renk yalnızca accent |
 
@@ -215,14 +217,13 @@ Her etkileşimli eleman en az şu durumlara sahiptir:
 
 ```
 [accentGlow]
-[(avatar) (  Search      ) (▥) (🏆)]     ← cam üst bar
+[(avatar) (  Search           ) (+)]      ← cam üst bar
 ━━━━━━━━━━━━━━━━━━━━━━━━━━──── 2/7  🔥 14  ← ilerleme + seri, sağa kilitli
 
 Bugünün görevleri
 ┌ gruplu liste ┐
 Tamamlanan
 ┌ gruplu liste ┐
-                                        (+) ← cam FAB
 [      cam tab bar      ]
 ```
 
@@ -246,13 +247,13 @@ Tamamlanan
 
 ### 8.3 Ekleme sheet'i
 
-- FAB → yarım yükseklikte cam sheet. Üstte tür seçimi (Alışkanlık · Hedef · Günlük), altında form.
+- Bugün'deki "+" → cam sheet: Hedef · Etkinlik · Not · Yaşam alanı. Diğer sekmelerde "+" doğrudan o sekmenin oluşturma ekranını açar.
 - Birincil eylem sheet'in altında tam genişlik, accent dolgulu kapsül ("Ekle").
 - Aşağı kaydırma veya dışarı dokunmayla kapanır.
 
 ### 8.4 Boş durumlar
 
-- **İlk kullanım:** ortada kısa bir cümle + FAB'a işaret eden ipucu ("İlk alışkanlığını ekle").
+- **İlk kullanım:** ortada kısa bir cümle + üst bardaki "+"ya işaret eden ipucu ("İlk alışkanlığını ekle").
 - **Sonuçsuz arama/filtre:** ikon + "Sonuç yok" + filtreyi temizle butonu.
 
 ---
@@ -287,10 +288,10 @@ Tamamlanan
 | Sistem fontu | Fraunces/Inter ve `@expo-google-fonts/*` kaldırıldı; `fontWeight` kullanılır |
 | Cam primitive'i | `src/components/glass/GlassSurface.tsx` + `useGlassCapability.ts` |
 | Accent ışıması | `src/components/glass/AccentGlow.tsx`, `Screen` içinde |
-| Cam üst bar + arama | `src/components/TopBar.tsx`, `src/app/search.tsx`, `src/app/(tabs)/_layout.tsx` |
+| Cam üst bar + yerinde arama | `src/components/TopBar.tsx`, `src/components/SearchResults.tsx`, `src/components/topBarInset.tsx` |
 | Cam tab bar | `src/components/FloatingTabBar.tsx` |
 | Cam bottom sheet | `src/components/ui/Sheet.tsx` (kenarlardan içeride yüzen) |
-| FAB → ekleme sheet'i | `src/components/AddFab.tsx` (Bugün ekranında) |
+| Sekme başına "+" | `src/stores/topBar.ts` (`useTopBarAdd`), `src/components/AddSheet.tsx` |
 | Gruplu liste | `src/components/ui/Group.tsx`, `QuestCard grouped` |
 | Renksiz alanlar | `AreaCard`, `Chip` (renk yok sayılır), `AreaForm` (renk seçici kaldırıldı) |
 | Düz kart | `Card`: kenarlık ve gölge yok |

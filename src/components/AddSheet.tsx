@@ -1,26 +1,15 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { createNote } from '../db/repos/notes';
-import { haptic } from '../services/haptics';
 import { useTheme } from '../theme/ThemeProvider';
 import { spacing } from '../theme/tokens';
-import { useTabBarInset } from './FloatingTabBar';
-import { GlassSurface } from './glass/GlassSurface';
 import { Group, Icon, Pressy, Sheet, Txt, type IconName } from './ui';
-
-const FAB = 56;
 
 type Option = { key: string; title: string; detail: string; icon: IconName; go: () => void };
 
-/**
- * The screen's single tinted glass element (DESIGN.md §5.1). Opens a glass
- * bottom sheet to pick what to add, instead of a menu (DESIGN.md §8.3).
- */
-export function AddFab() {
+/** Glass bottom sheet to pick what to add (DESIGN.md §8.3). Opened by Home's "+" in the top bar. */
+export function AddSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { c } = useTheme();
-  const tabInset = useTabBarInset();
-  const [open, setOpen] = useState(false);
 
   const options: Option[] = [
     { key: 'goal', title: 'Goal or habit', detail: 'Something to do regularly', icon: 'flag-outline', go: () => router.push('/goal/new') },
@@ -40,24 +29,7 @@ export function AddFab() {
 
   return (
     <>
-      <View pointerEvents="box-none" style={[styles.anchor, { bottom: (tabInset || spacing.xl) + spacing.sm }]}>
-        <Pressy
-          onPress={() => {
-            haptic.tap();
-            setOpen(true);
-          }}
-          scaleTo={0.94}
-          accessibilityRole="button"
-          accessibilityLabel="Add"
-          accessibilityHint="Choose a goal, event, note or life area to add"
-        >
-          <GlassSurface interactive tint={c.accent} radius={FAB / 2} style={styles.fab}>
-            <Icon name="add" size={28} color={c.onAccent} />
-          </GlassSurface>
-        </Pressy>
-      </View>
-
-      <Sheet visible={open} onClose={() => setOpen(false)} title="Add">
+      <Sheet visible={visible} onClose={onClose} title="Add">
         <Group inset={24 + spacing.md}>
           {options.map((o) => (
             <Pressy
@@ -66,7 +38,7 @@ export function AddFab() {
               accessibilityRole="button"
               accessibilityLabel={o.title}
               onPress={() => {
-                setOpen(false);
+                onClose();
                 o.go();
               }}
               style={styles.row}
@@ -88,7 +60,5 @@ export function AddFab() {
 }
 
 const styles = StyleSheet.create({
-  anchor: { position: 'absolute', right: spacing.lg },
-  fab: { width: FAB, height: FAB, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, paddingHorizontal: spacing.lg, minHeight: 56 },
 });
