@@ -8,4 +8,5 @@ psql -v ON_ERROR_STOP=1 -q -d postgres -c "drop database if exists $DB" -c "crea
 psql -v ON_ERROR_STOP=1 -q -d "$DB" \
   -f supabase/tests/00_supabase_stub.sql \
   -f supabase/migrations/20261108000000_initial_schema.sql \
+  -f supabase/migrations/20261111000000_engagement_notifications.sql \
   -f supabase/tests/10_rls_and_sync.sql

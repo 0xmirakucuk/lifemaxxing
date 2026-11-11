@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import { useTheme } from '../../theme/ThemeProvider';
 
-export const unstable_settings = { anchor: 'areas' };
+export const unstable_settings = { anchor: 'name' };
 
 export default function OnboardingLayout() {
   const { c } = useTheme();

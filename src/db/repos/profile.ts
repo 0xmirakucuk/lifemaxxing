@@ -37,6 +37,9 @@ export function ensureUserRows(userId: string, displayName?: string | null, plac
       weekly_review_time: '18:00',
       quiet_start: '22:00',
       quiet_end: '07:30',
+      streak_reminders: true,
+      comeback_nudges: true,
+      smart_timing: true,
     });
   }
 }

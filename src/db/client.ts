@@ -10,7 +10,7 @@ import {
 } from './schema';
 
 const DB_NAME = 'lifemaxxing.db';
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 let db: SyncDb | null = null;
 
@@ -33,7 +33,14 @@ function migrate(d: SyncDb) {
   if (current < 1) {
     d.withTransactionSync(() => d.execSync(sqliteDDL()));
   }
-  // Future migrations: if (current < 2) { ... }
+  if (current >= 1 && current < 2) {
+    // v2: engagement notification preferences (fresh installs get them from the DDL above).
+    d.withTransactionSync(() => {
+      for (const col of ['streak_reminders', 'comeback_nudges', 'smart_timing']) {
+        d.execSync(`ALTER TABLE notification_preferences ADD COLUMN ${col} INTEGER`);
+      }
+    });
+  }
   if (current < SCHEMA_VERSION) d.execSync(`PRAGMA user_version = ${SCHEMA_VERSION}`);
 }
 

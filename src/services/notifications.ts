@@ -1,12 +1,17 @@
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
-import { all, onDbChange, run } from '../db/client';
+import { AppState, Platform } from 'react-native';
+import { all, getCurrentUserId, kvGet, kvSet, onDbChange, run } from '../db/client';
 import { listGoals } from '../db/repos/goals';
 import { occurrencesBetween } from '../db/repos/events';
-import { getNotificationPrefs, today } from '../db/repos/profile';
+import { activeDays, logsSince } from '../db/repos/logs';
+import { getNotificationPrefs, getProfile, today } from '../db/repos/profile';
 import { addDays } from '../domain/dates';
 import type { NotificationPrefsRow } from '../db/types';
+import type { Lang } from '../domain/notificationCopy';
+import { planEngagement, type EngagementPrefs } from '../domain/notificationPlan';
 import { inQuietHours, respectQuiet } from '../domain/quietHours';
+import { buildGoalViews } from '../features/goalViews';
+import { currentActivityStreak } from '../features/stats';
 
 export { inQuietHours, respectQuiet };
 
@@ -73,29 +78,86 @@ interface Planned {
   data?: Record<string, string>;
 }
 
-function plan(prefs: NotificationPrefsRow): Planned[] {
-  const out: Planned[] = [];
-  const channelId = Platform.OS === 'android' ? 'default' : undefined;
-  if (prefs.goal_reminders) {
-    const [h, m] = respectQuiet(prefs.daily_reminder_time || '09:00', prefs).split(':').map(Number);
-    out.push({
-      ref: 'daily-plan',
-      title: 'Your day is ready',
-      body: 'Take a moment to look at today’s quests.',
-      trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: h, minute: m, channelId },
-      data: { url: '/home' },
+/** Device language for notification copy: Turkish if the device is Turkish, else English. */
+export function deviceLang(): Lang {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().locale.toLowerCase().startsWith('tr') ? 'tr' : 'en';
+  } catch {
+    return 'en';
+  }
+}
+
+const LAST_ACTIVE = 'notifications.lastActive';
+
+/** Records that the app was opened now (drives the come-back schedule). */
+export function markActive() {
+  if (!getCurrentUserId()) return;
+  kvSet(LAST_ACTIVE, new Date().toISOString());
+}
+
+export function engagementPrefs(prefs: NotificationPrefsRow): EngagementPrefs {
+  return {
+    daily: prefs.goal_reminders,
+    smartTiming: prefs.smart_timing !== false,
+    dailyTime: prefs.daily_reminder_time || '09:00',
+    streak: prefs.streak_reminders !== false,
+    comeback: prefs.comeback_nudges !== false,
+    quietStart: prefs.quiet_start,
+    quietEnd: prefs.quiet_end,
+  };
+}
+
+/** Minute-of-day of recent hand-made logs: when this person usually checks in. */
+function recentLogMinutes(): number[] {
+  return logsSince(addDays(today(), -30))
+    .filter((l) => l.source === 'manual' || l.source === 'quick')
+    .map((l) => {
+      const d = new Date(l.occurred_at);
+      return d.getHours() * 60 + d.getMinutes();
     });
-    for (const g of listGoals()) {
-      if (!g.reminder_time) continue;
-      const [gh, gm] = respectQuiet(g.reminder_time, prefs).split(':').map(Number);
-      out.push({
-        ref: `goal:${g.id}`,
-        title: g.title,
-        body: 'A gentle reminder for today — any progress counts.',
-        trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: gh, minute: gm, channelId },
-        data: { url: `/goal/${g.id}` },
-      });
-    }
+}
+
+function planEngagementNow(prefs: NotificationPrefsRow, channelId?: string): Planned[] {
+  const day = today();
+  const views = buildGoalViews(day);
+  const last = kvGet(LAST_ACTIVE);
+  const list = planEngagement(
+    {
+      now: new Date(),
+      lang: deviceLang(),
+      name: getProfile()?.display_name?.split(' ')[0] ?? null,
+      lastActive: last ? new Date(last) : new Date(),
+      todayActive: activeDays(day).has(day),
+      todayOpen: views.filter((v) => v.current && !v.current.complete).length,
+      streak: currentActivityStreak(day),
+      logMinutes: recentLogMinutes(),
+    },
+    engagementPrefs(prefs),
+  );
+  return list.map((n) => ({
+    ref: n.ref,
+    title: n.title,
+    body: n.body,
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: n.at, channelId },
+    data: { url: n.url },
+  }));
+}
+
+function plan(prefs: NotificationPrefsRow): Planned[] {
+  const channelId = Platform.OS === 'android' ? 'default' : undefined;
+  // Engagement first (daily reminder, streak, come-back): at most 2 a day, see domain/notificationPlan.
+  const out: Planned[] = planEngagementNow(prefs, channelId);
+  // Reminders the person set on individual goals.
+  for (const g of listGoals()) {
+    if (!g.reminder_time) continue;
+    const [gh, gm] = respectQuiet(g.reminder_time, prefs).split(':').map(Number);
+    out.push({
+      ref: `goal:${g.id}`,
+      title: g.title,
+      body: 'A gentle reminder for today — any progress counts.',
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: gh, minute: gm, channelId },
+      data: { url: `/goal/${g.id}` },
+    });
   }
   if (prefs.weekly_review) {
     const [h, m] = respectQuiet(prefs.weekly_review_time || '18:00', prefs).split(':').map(Number);
@@ -209,18 +271,29 @@ let debounce: ReturnType<typeof setTimeout> | null = null;
 export function startNotificationSync() {
   ensureHandler();
   stopNotificationSync();
-  const relevant = new Set(['goals', 'calendar_events', 'notification_preferences']);
+  // Logs and focus sessions matter too: today's streak nudge is cancelled as soon as there is activity.
+  const relevant = new Set(['goals', 'calendar_events', 'notification_preferences', 'progress_logs', 'focus_sessions', 'profiles']);
   unsub = onDbChange((tables) => {
     if (![...tables].some((t) => relevant.has(t))) return;
     if (debounce) clearTimeout(debounce);
     debounce = setTimeout(() => void rescheduleAll(), 1500);
   });
+  markActive();
   void rescheduleAll();
+  appSub = AppState.addEventListener('change', (st) => {
+    if (st !== 'active') return;
+    markActive();
+    void rescheduleAll();
+  });
 }
+
+let appSub: { remove: () => void } | null = null;
 
 export function stopNotificationSync() {
   unsub?.();
   unsub = null;
+  appSub?.remove();
+  appSub = null;
 }
 
 export async function cancelAllNotifications() {

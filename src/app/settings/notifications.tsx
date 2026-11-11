@@ -52,12 +52,15 @@ export default function NotificationSettings() {
   );
 
   const off = !prefs.enabled;
+  const smart = prefs.smart_timing !== false;
+  const streak = prefs.streak_reminders !== false;
+  const comeback = prefs.comeback_nudges !== false;
 
   return (
     <Screen>
       <ScreenHeader title="Notifications" />
       <Txt tone="muted" style={{ marginBottom: spacing.lg }}>
-        Gentle, occasional nudges — never streak guilt. Everything runs locally on your device.
+        Supportive nudges, never guilt. Everything runs locally on your device.
       </Txt>
       {perm === 'unavailable' ? (
         <Card alt style={{ marginBottom: spacing.lg }}>
@@ -74,9 +77,19 @@ export default function NotificationSettings() {
       ) : null}
       {sw('Allow reminders', prefs.enabled, (v) => void toggleMaster(v))}
 
-      <SectionHeader title="Goals" />
-      {sw('Morning plan', prefs.goal_reminders, (v) => set({ goal_reminders: v }), 'One daily nudge to look at your quests, plus reminders you set on individual goals.', off)}
-      {prefs.goal_reminders && !off ? <TimeField label="Morning plan time" value={prefs.daily_reminder_time} onChange={(t) => t && set({ daily_reminder_time: t })} /> : null}
+      <SectionHeader title="Daily nudges" />
+      <Txt variant="caption" tone="muted" style={{ marginBottom: spacing.sm }}>
+        At most two a day. Reminders you set on individual goals always come on their own.
+      </Txt>
+      {sw('Daily reminder', prefs.goal_reminders, (v) => set({ goal_reminders: v }), 'A friendly look at today’s quests.', off)}
+      {prefs.goal_reminders && !off
+        ? sw('Pick the time for me', smart, (v) => set({ smart_timing: v }), 'Learns when you usually check in and reminds you a little before.', off)
+        : null}
+      {prefs.goal_reminders && !off ? (
+        <TimeField label={smart ? 'Until there is enough history' : 'Reminder time'} value={prefs.daily_reminder_time} onChange={(t) => t && set({ daily_reminder_time: t })} />
+      ) : null}
+      {sw('Streak reminder', streak, (v) => set({ streak_reminders: v }), 'One evening nudge at 20:30, only on days with no progress yet.', off)}
+      {sw('Come-back nudges', comeback, (v) => set({ comeback_nudges: v }), 'If you’re away for a few days: one note on day 3 and one on day 7, then silence.', off)}
 
       <SectionHeader title="Calendar & focus" />
       {sw('Event reminders', prefs.event_reminders, (v) => set({ event_reminders: v }), 'Uses the reminder you choose on each event.', off)}

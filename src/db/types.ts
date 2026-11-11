@@ -36,6 +36,10 @@ export interface NotificationPrefsRow extends Base {
   weekly_review_time: string;
   quiet_start: string | null; // HH:MM
   quiet_end: string | null;
+  /** null on rows created before these existed: treated as on. */
+  streak_reminders: boolean | null;
+  comeback_nudges: boolean | null;
+  smart_timing: boolean | null;
 }
 
 export interface AreaRow extends Base {

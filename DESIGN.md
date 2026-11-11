@@ -258,6 +258,33 @@ Tamamlanan
 
 ---
 
+### 8.5 Onboarding
+
+Duolingo'nun akış mantığı, bizim görsel dilimiz: maskot yok, karakteri metinler ve "yaşayan" ışıma taşır.
+
+| # | Ekran | Not |
+|---|---|---|
+| 0 | Karşılama | "Get started" cihazda başlar; hesap en sonda |
+| 1 | Adın ne? | Sonraki ekranlar ismiyle konuşur |
+| 2 | Neyi değiştirmek istiyorsun? | Çoklu seçim → yaşam alanları |
+| 3 | Günde ne kadar zaman? | 5/10/20/30 dk → hedef sayısı (1/2/2/3) ve büyüklüğü |
+| 4 | Senin için plan | Önerilen hedefler işaretli gelir |
+| 5 | Ne zaman hatırlatalım? | Sabah/Öğle/Akşam → "neden" ekranı → sistem izni |
+| 6 | İlk kazanım | Tek cümle "neden başladım" → ilk not + bugünün ilk görevi → 🔥 1 günlük seri |
+| 7 | İlerlemeni kaydet | Hesap ya da cihazda kal (Supabase yoksa gösterilmez) |
+
+- Üst satır: geri · ilerleme çubuğu (1–5. adımlar); başlık `hero`, tek satır alt metin.
+- Seçenekler gruplu liste satırı; seçili = `accentSoft` zemin + ✓. "Devam" altta sabit, cevapsız pasif.
+- Işıma her adımda büyür (`AccentGlow strength`), seçimde bir kez "nefes alır" (`pulse`).
+
+### 8.6 Bildirimler
+
+- Ton destekleyici, hafif oyunbaz; suçluluk yok. Dil cihaza göre TR/EN.
+- Günde en fazla 2: akıllı günlük hatırlatma (kullanıcının olağan saatinden ~1 saat önce, 08:00–20:00) + 20:30 seri hatırlatması (sadece o gün ilerleme yoksa).
+- Uygulama açılmazsa: 1–2. gün normal, 3. gün tek "geri dön" notu, 7. gün son not, sonra sessizlik.
+- Sessiz saatlerde günlük/geri dönüş saati kaydırılır, seri hatırlatması atlanır.
+- Metin havuzu: `src/domain/notificationCopy.ts`; planlayıcı: `src/domain/notificationPlan.ts` (birim testli).
+
 ## 9. Erişilebilirlik
 
 - Metin kontrastı ≥ 4.5:1, büyük metin ≥ 3:1. `textTertiary` yalnızca dekoratif/meta bilgi için.
@@ -288,6 +315,8 @@ Tamamlanan
 | Sistem fontu | Fraunces/Inter ve `@expo-google-fonts/*` kaldırıldı; `fontWeight` kullanılır |
 | Cam primitive'i | `src/components/glass/GlassSurface.tsx` + `useGlassCapability.ts` |
 | Accent ışıması | `src/components/glass/AccentGlow.tsx`, `Screen` içinde |
+| Onboarding | `src/app/onboarding/*`, `src/components/OnboardingFrame.tsx`, `src/features/onboarding.ts` |
+| Bildirim planı | `src/domain/notificationPlan.ts`, `src/domain/notificationCopy.ts`, `src/services/notifications.ts` |
 | Cam üst bar + yerinde arama | `src/components/TopBar.tsx`, `src/components/SearchResults.tsx`, `src/components/topBarInset.tsx` |
 | Cam tab bar | `src/components/FloatingTabBar.tsx` |
 | Cam bottom sheet | `src/components/ui/Sheet.tsx` (kenarlardan içeride yüzen) |

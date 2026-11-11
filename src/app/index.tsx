@@ -6,5 +6,5 @@ export default function Index() {
   const status = useSession((s) => s.status);
   const onboarded = useSession((s) => s.onboarded);
   if (status !== 'ready') return <Redirect href="/welcome" />;
-  return <Redirect href={onboarded ? '/home' : '/onboarding/areas'} />;
+  return <Redirect href={onboarded ? '/home' : '/onboarding/name'} />;
 }

@@ -62,6 +62,9 @@ export const TABLES: Record<SyncedTable, TableDef> = {
       weekly_review_time: 'text',
       quiet_start: 'text',
       quiet_end: 'text',
+      streak_reminders: 'bool',
+      comeback_nudges: 'bool',
+      smart_timing: 'bool',
     },
   },
   life_areas: {
