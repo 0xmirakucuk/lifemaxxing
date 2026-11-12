@@ -45,13 +45,7 @@ export default function Calendar() {
 
   return (
     <Screen>
-      <View style={styles.head}>
-        {selected !== today ? (
-          <Txt variant="bodyMedium" tone="accent" onPress={() => { setSelected(today); setMonth(startOfMonth(today)); }} accessibilityRole="button" style={{ marginRight: spacing.md }}>
-            Today
-          </Txt>
-        ) : null}
-      </View>
+      {/* Same top position as Goals' filter: nothing sits above the segmented control. */}
       <Segmented<View3>
         options={[
           { value: 'day', label: 'Day' },
@@ -108,9 +102,26 @@ export default function Calendar() {
         ) : null}
       </View>
 
-      <Txt variant="title" style={{ marginTop: spacing.xl, marginBottom: spacing.md }}>
-        {selected === today ? 'Today' : formatKey(selected, 'weekday')}
-      </Txt>
+      <View style={styles.dayHead}>
+        <Txt variant="title" style={{ flex: 1 }}>
+          {selected === today ? 'Today' : formatKey(selected, 'weekday')}
+        </Txt>
+        {selected !== today ? (
+          <Txt
+            variant="bodyMedium"
+            tone="accent"
+            onPress={() => {
+              setSelected(today);
+              setMonth(startOfMonth(today));
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Go to today"
+            suppressHighlighting
+          >
+            Today
+          </Txt>
+        ) : null}
+      </View>
       {dayItems.length === 0 ? (
         <EmptyState
           icon="calendar-clear-outline"
@@ -127,7 +138,7 @@ export default function Calendar() {
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', marginBottom: spacing.sm },
+  dayHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xl, marginBottom: spacing.md, minHeight: 32 },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   strip: { flexDirection: 'row', gap: 6, marginTop: spacing.md },
   dayCell: { flex: 1, alignItems: 'center', paddingVertical: spacing.sm, borderRadius: radii.md, borderWidth: 1 },

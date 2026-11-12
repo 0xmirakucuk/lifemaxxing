@@ -25,7 +25,8 @@ let toastId = 0;
 
 export const useUi = create<UiState>((set) => ({
   themePref: 'system',
-  themeStyle: 'lavender',
+  // Coral Stack is the default; Lavender stays selectable in Settings.
+  themeStyle: 'coral',
   hapticsEnabled: true,
   toast: null,
   setThemePref: (themePref) => set({ themePref }),
