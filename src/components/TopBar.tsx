@@ -8,7 +8,7 @@ import { useData } from '../hooks/useData';
 import { haptic } from '../services/haptics';
 import { useTopBar } from '../stores/topBar';
 import { useTheme } from '../theme/ThemeProvider';
-import { spacing } from '../theme/tokens';
+import { coralFontFamily, spacing } from '../theme/tokens';
 import { Avatar } from './Avatar';
 import { GlassSurface } from './glass/GlassSurface';
 import { SearchResults } from './SearchResults';
@@ -28,7 +28,7 @@ const SPRING = { damping: 22, stiffness: 220, mass: 0.9 };
  * shapes (no GlassContainer), so they never visually join.
  */
 export function TopBar() {
-  const { c } = useTheme();
+  const { c, coral } = useTheme();
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
   const profile = useData(() => getProfile(), []);
@@ -139,7 +139,7 @@ export function TopBar() {
               autoCorrect={false}
               returnKeyType="search"
               accessibilityLabel="Search goals, notes and life areas"
-              style={[styles.input, { color: c.text }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
+              style={[styles.input, { color: c.text }, coral && { fontFamily: coralFontFamily('400') }, Platform.OS === 'web' && ({ outlineStyle: 'none' } as object)]}
             />
           ) : (
             <>
@@ -162,9 +162,10 @@ export function TopBar() {
             accessibilityLabel={right.label}
             style={{ marginLeft: GAP }}
           >
-            <GlassSurface interactive tint={searching ? undefined : c.accent} radius={TOP_BAR_HEIGHT / 2} style={styles.circle}>
+            {/* Coral Stack keeps the "+" as plain glass: coral is reserved for the one main action. */}
+            <GlassSurface interactive tint={searching || coral ? undefined : c.accent} radius={TOP_BAR_HEIGHT / 2} style={styles.circle}>
               <Animated.View style={iconStyle}>
-                <Icon name="add" size={26} color={searching ? c.text : c.onAccent} />
+                <Icon name="add" size={26} color={searching || coral ? c.text : c.onAccent} />
               </Animated.View>
             </GlassSurface>
           </Pressy>

@@ -6,7 +6,8 @@ import { Icon, type IconName } from './Icon';
 import { Pressy } from './Pressy';
 import { Txt } from './Txt';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'peach';
+/** `peach` is the screen's one loud action (coral in Coral Stack); `outline` is a hairline ink pill. */
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'peach' | 'outline';
 
 interface Props {
   title: string;
@@ -22,8 +23,8 @@ interface Props {
 
 export function Button({ title, onPress, variant = 'primary', icon, loading, disabled, small, style, accessibilityHint }: Props) {
   const { c } = useTheme();
-  const bg = { primary: c.accent, secondary: c.surfaceAlt, ghost: 'transparent', danger: c.dangerSoft, peach: c.peach }[variant];
-  const fg = { primary: c.onAccent, secondary: c.text, ghost: c.accent, danger: c.danger, peach: c.onAccent }[variant];
+  const bg = { primary: c.accent, secondary: c.surfaceAlt, ghost: 'transparent', danger: c.dangerSoft, peach: c.cta, outline: 'transparent' }[variant];
+  const fg = { primary: c.onAccent, secondary: c.text, ghost: c.accent, danger: c.danger, peach: c.onCta, outline: c.text }[variant];
   const inactive = disabled || loading;
   return (
     <Pressy
@@ -41,6 +42,7 @@ export function Button({ title, onPress, variant = 'primary', icon, loading, dis
         small && styles.small,
         { backgroundColor: bg, opacity: disabled ? 0.45 : 1 },
         variant === 'ghost' && { paddingHorizontal: spacing.sm },
+        variant === 'outline' && { borderWidth: 1, borderColor: c.text },
         style,
       ]}
     >
@@ -70,11 +72,11 @@ export function IconButton({
   onPress: () => void;
   label: string;
   size?: number;
-  tone?: 'surface' | 'accent' | 'clear' | 'glass';
+  tone?: 'surface' | 'accent' | 'clear' | 'glass' | 'outline';
   color?: string;
 }) {
   const { c } = useTheme();
-  const bg = { surface: c.surfaceAlt, accent: c.accent, clear: 'transparent', glass: 'rgba(16,16,22,0.45)' }[tone];
+  const bg = { surface: c.surfaceAlt, accent: c.accent, clear: 'transparent', glass: 'rgba(16,16,22,0.45)', outline: 'transparent' }[tone];
   const fg = color ?? (tone === 'accent' ? c.onAccent : tone === 'glass' ? '#ECEEF2' : c.text);
   return (
     <Pressy
@@ -85,7 +87,7 @@ export function IconButton({
         haptic.tap();
         onPress();
       }}
-      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}
+      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', borderWidth: tone === 'outline' ? 1 : 0, borderColor: fg }}
     >
       <Icon name={icon} size={size * 0.48} color={fg} />
     </Pressy>

@@ -1,4 +1,11 @@
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
+import {
+  GoogleSansFlex_400Regular,
+  GoogleSansFlex_500Medium,
+  GoogleSansFlex_600SemiBold,
+  GoogleSansFlex_700Bold,
+  useFonts,
+} from '@expo-google-fonts/google-sans-flex';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
@@ -76,20 +83,23 @@ function Navigator() {
 export default function RootLayout() {
   const status = useSession((s) => s.status);
   const boot = useSession((s) => s.boot);
+  // Coral Stack's typeface. Loaded for both styles so switching is instant; a failed load falls back to the system font.
+  const [fontsLoaded, fontError] = useFonts({ GoogleSansFlex_400Regular, GoogleSansFlex_500Medium, GoogleSansFlex_600SemiBold, GoogleSansFlex_700Bold });
+  const fontsReady = fontsLoaded || !!fontError;
 
   useEffect(() => {
     void boot().then(() => useTimer.getState().hydrate());
   }, [boot]);
 
   useEffect(() => {
-    if (status !== 'booting') SplashScreen.hideAsync().catch(() => undefined);
-  }, [status]);
+    if (status !== 'booting' && fontsReady) SplashScreen.hideAsync().catch(() => undefined);
+  }, [status, fontsReady]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ThemeProvider>
-          <Navigator />
+          {fontsReady ? <Navigator /> : null}
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

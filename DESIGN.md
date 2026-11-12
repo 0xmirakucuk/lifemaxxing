@@ -3,6 +3,8 @@
 **Hedef:** sakin, temiz ve taranabilir bir arayüz. Liquid Glass yalnızca navigasyonda kullanılır,
 geri kalan her şey nötr zemin, tek vurgu rengi ve güçlü tipografiyle taşınır.
 
+İkinci tema **Coral Stack** için bkz. [docs/coral-stack.md](docs/coral-stack.md); bu belge Lavender temasını anlatır.
+
 Bu belge alınmış kararların tek kaynağıdır. Token'lar `src/theme/tokens.ts` içinde yaşar;
 bu belgeyle çelişirse belge kazanır ve kod güncellenir.
 

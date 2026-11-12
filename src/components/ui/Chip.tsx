@@ -71,9 +71,10 @@ export function Segmented<T extends string>({
   value: T;
   onChange: (v: T) => void;
 }) {
-  const { c } = useTheme();
+  const { c, coral } = useTheme();
+  // Coral Stack: a hairline ink capsule with the selected option filled in ink.
   return (
-    <View style={[styles.seg, { backgroundColor: c.surfaceAlt }]} accessibilityRole="tablist">
+    <View style={[styles.seg, coral ? { borderWidth: 1, borderColor: c.text, padding: 3 } : { backgroundColor: c.surfaceAlt }]} accessibilityRole="tablist">
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -85,9 +86,9 @@ export function Segmented<T extends string>({
               haptic.tap();
               onChange(o.value);
             }}
-            style={[styles.segItem, active && { backgroundColor: c.surface }]}
+            style={[styles.segItem, active && { backgroundColor: coral ? c.text : c.surface }]}
           >
-            <Txt variant="caption" style={{ fontWeight: '600', color: active ? c.text : c.textMuted }}>
+            <Txt variant="caption" style={{ fontWeight: '600', color: active ? (coral ? c.bg : c.text) : coral ? c.text : c.textMuted }}>
               {o.label}
             </Txt>
           </Pressy>

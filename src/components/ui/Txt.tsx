@@ -1,6 +1,6 @@
-import { Text, type TextProps } from 'react-native';
+import { StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
 import { useTheme } from '../../theme/ThemeProvider';
-import { type as typeScale, type TypeVariant } from '../../theme/tokens';
+import { coralFontFamily, type as typeScale, type TypeVariant } from '../../theme/tokens';
 
 type Tone = 'default' | 'muted' | 'faint' | 'accent' | 'peach' | 'danger' | 'success' | 'onAccent' | 'light';
 
@@ -11,7 +11,7 @@ export interface TxtProps extends TextProps {
 }
 
 export function Txt({ variant = 'body', tone = 'default', center, style, ...rest }: TxtProps) {
-  const { c } = useTheme();
+  const { c, coral } = useTheme();
   const color = {
     default: c.text,
     muted: c.textMuted,
@@ -26,8 +26,18 @@ export function Txt({ variant = 'body', tone = 'default', center, style, ...rest
   return (
     <Text
       maxFontSizeMultiplier={variant === 'hero' || variant === 'display' ? 1.4 : 1.8}
-      style={[typeScale[variant], { color }, center && { textAlign: 'center' }, style]}
+      style={coral ? withCoralFont([typeScale[variant], { color }, center && { textAlign: 'center' }, style]) : [typeScale[variant], { color }, center && { textAlign: 'center' }, style]}
       {...rest}
     />
   );
+}
+
+/**
+ * Coral Stack: map the resolved weight onto the matching Google Sans Flex face.
+ * Custom fonts register one family per weight, so fontWeight is dropped to avoid
+ * synthetic bolding or a fallback to the system font.
+ */
+export function withCoralFont(style: Parameters<typeof StyleSheet.flatten>[0]): TextStyle {
+  const flat = (StyleSheet.flatten(style) ?? {}) as TextStyle;
+  return { ...flat, fontFamily: coralFontFamily(flat.fontWeight), fontWeight: undefined };
 }

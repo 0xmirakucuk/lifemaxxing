@@ -1,7 +1,7 @@
 import React, { forwardRef } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { useTheme } from '../../theme/ThemeProvider';
-import { radii, spacing } from '../../theme/tokens';
+import { coralFontFamily, radii, spacing } from '../../theme/tokens';
 import { Txt } from './Txt';
 
 interface Props extends TextInputProps {
@@ -11,7 +11,7 @@ interface Props extends TextInputProps {
 }
 
 export const Field = forwardRef<React.ComponentRef<typeof TextInput>, Props>(function Field({ label, error, hint, style, multiline, ...rest }, ref) {
-  const { c } = useTheme();
+  const { c, coral } = useTheme();
   const [focused, setFocused] = React.useState(false);
   return (
     <View style={styles.wrap}>
@@ -35,6 +35,7 @@ export const Field = forwardRef<React.ComponentRef<typeof TextInput>, Props>(fun
         }}
         style={[
           styles.input,
+          coral && { fontFamily: coralFontFamily('400') },
           {
             color: c.text,
             backgroundColor: c.surface,

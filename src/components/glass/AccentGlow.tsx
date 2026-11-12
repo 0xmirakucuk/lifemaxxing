@@ -12,7 +12,7 @@ import { useTheme } from '../../theme/ThemeProvider';
  * step, and changing `pulse` makes it "breathe" once.
  */
 export function AccentGlow({ strength = 0, pulse }: { strength?: number; pulse?: unknown }) {
-  const { scheme } = useTheme();
+  const { scheme, coral } = useTheme();
   const reduce = useReducedMotion();
   const s = Math.max(0, Math.min(1, strength));
   const alpha = (scheme === 'dark' ? 0.16 : 0.1) + s * 0.1;
@@ -25,6 +25,8 @@ export function AccentGlow({ strength = 0, pulse }: { strength?: number; pulse?:
     breath.value = withSequence(withTiming(1.08, { duration: 180 }), withSpring(1, { damping: 12, stiffness: 120 }));
   }, [pulse, reduce, breath]);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: breath.value }] }));
+  // Coral Stack is flat stone: no glow.
+  if (coral) return null;
 
   return (
     <Animated.View

@@ -32,9 +32,12 @@ export function progressLabel(v: GoalView): string {
   return `${formatAmount(cur.value, unit)} / ${formatAmount(cur.target, unit)}`;
 }
 
-/** `grouped`: render as a plain row inside a `Group` (no card of its own). */
-export function QuestCard({ view, compact, flush, grouped }: { view: GoalView; compact?: boolean; flush?: boolean; grouped?: boolean }) {
-  const { c } = useTheme();
+/**
+ * `grouped`: render as a plain row inside a `Group` (no card of its own).
+ * `bare`: just the pressable row, for a Coral Stack card that supplies the surface.
+ */
+export function QuestCard({ view, compact, flush, grouped, bare }: { view: GoalView; compact?: boolean; flush?: boolean; grouped?: boolean; bare?: boolean }) {
+  const { c, coral } = useTheme();
   const accent = c.accent;
   const cur = view.current;
   const ratio = view.goal.type === 'milestone'
@@ -49,7 +52,7 @@ export function QuestCard({ view, compact, flush, grouped }: { view: GoalView; c
   const label = `${view.goal.title}, ${progressLabel(view)}`;
   const body = (
       <View style={styles.row}>
-        <ProgressRing ratio={ratio} size={compact ? 44 : 52} stroke={5} color={complete ? c.success : accent}>
+        <ProgressRing ratio={ratio} size={compact ? 44 : 52} stroke={5} color={complete ? c.success : accent} track={coral ? c.border : undefined}>
           {complete ? (
             <Icon name="checkmark" size={20} color={c.success} />
           ) : (
@@ -60,7 +63,7 @@ export function QuestCard({ view, compact, flush, grouped }: { view: GoalView; c
         </ProgressRing>
         <View style={{ flex: 1, marginHorizontal: spacing.md }}>
           {view.area ? (
-            <Txt variant="caption" tone="muted" numberOfLines={1}>
+            <Txt variant="caption" tone="muted" numberOfLines={1} style={coral ? { fontSize: 11, letterSpacing: 0.9, textTransform: 'uppercase', fontWeight: '500' } : undefined}>
               {view.area.name}
             </Txt>
           ) : null}
@@ -96,7 +99,7 @@ export function QuestCard({ view, compact, flush, grouped }: { view: GoalView; c
           {view.goal.type === 'quantitative' && cur ? (
             <>
               {isTime && !compact ? (
-                <IconButton icon="timer-outline" label={`Start focus timer for ${view.goal.title}`} size={36} onPress={() => !consumeSwipeTap() && router.push({ pathname: '/focus', params: { goalId: view.goal.id } })} />
+                <IconButton icon="timer-outline" tone={coral ? 'outline' : 'surface'} label={`Start focus timer for ${view.goal.title}`} size={36} onPress={() => !consumeSwipeTap() && router.push({ pathname: '/focus', params: { goalId: view.goal.id } })} />
               ) : null}
               <Pressy
                 accessibilityRole="button"
@@ -104,20 +107,27 @@ export function QuestCard({ view, compact, flush, grouped }: { view: GoalView; c
                 accessibilityHint="Long press for a detailed log"
                 onPress={() => !consumeSwipeTap() && quickAdd(view, quick)}
                 onLongPress={() => router.push(`/goal/${view.goal.id}/log`)}
-                style={[styles.plus, { backgroundColor: complete ? c.surfaceAlt : c.accentSoft }]}
+                style={[styles.plus, coral ? { borderWidth: 1, borderColor: complete ? c.border : c.text } : { backgroundColor: complete ? c.surfaceAlt : c.accentSoft }]}
               >
-                <Txt variant="caption" style={{ color: complete ? c.textMuted : c.accent, fontWeight: '600' }}>
+                <Txt variant="caption" style={{ color: complete ? c.textMuted : coral ? c.text : c.accent, fontWeight: '600' }}>
                   {quickLabel(quick, unit)}
                 </Txt>
               </Pressy>
             </>
           ) : null}
           {view.goal.type === 'milestone' && view.milestones.some((m) => !m.completed_at) ? (
-            <IconButton icon="flag-outline" label="Complete next milestone" size={36} onPress={() => !consumeSwipeTap() && completeNextMilestone(view)} />
+            <IconButton icon="flag-outline" tone={coral ? 'outline' : 'surface'} label="Complete next milestone" size={36} onPress={() => !consumeSwipeTap() && completeNextMilestone(view)} />
           ) : null}
         </View>
       </View>
   );
+  if (bare) {
+    return (
+      <Pressy onPress={open} scaleTo={0.99} accessibilityLabel={label} style={styles.bareRow}>
+        {body}
+      </Pressy>
+    );
+  }
   if (grouped) {
     return (
       <Pressy onPress={open} scaleTo={0.99} accessibilityLabel={label} style={styles.groupedRow}>
@@ -134,6 +144,7 @@ export function QuestCard({ view, compact, flush, grouped }: { view: GoalView; c
 
 const styles = StyleSheet.create({
   card: { marginBottom: spacing.md },
+  bareRow: { paddingVertical: spacing.sm, paddingHorizontal: spacing.md, minHeight: 56 },
   groupedRow: { paddingVertical: spacing.md, paddingHorizontal: spacing.lg, minHeight: 56 },
   row: { flexDirection: 'row', alignItems: 'center' },
   meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 2 },

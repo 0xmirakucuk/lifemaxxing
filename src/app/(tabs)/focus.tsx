@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, AppState, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTabBarInset } from '../../components/FloatingTabBar';
+import { Sparkle } from '../../components/CoralStack';
 import { Illustration } from '../../components/Illustration';
 import { Button, Chip, ChipRow, Field, IconButton, ProgressRing, Segmented, Sheet, Txt } from '../../components/ui';
 import { kvGet, kvSet } from '../../db/client';
@@ -30,8 +31,13 @@ function fmt(ms: number): string {
 }
 
 export default function Focus() {
-  const { c } = useTheme();
+  const { c, coral, scheme } = useTheme();
   const insets = useSafeAreaInsets();
+  // Coral Stack: a faint coral-tinted ground with the sparkle as a watermark, ink controls,
+  // and Start as the only coral fill. Lavender keeps the dark aurora scene.
+  const lightTone = coral ? 'default' : 'light';
+  const ghost = coral ? 'outline' : 'glass';
+  const ringTrack = coral ? (scheme === 'dark' ? 'rgba(242,239,232,0.14)' : 'rgba(20,19,17,0.12)') : 'rgba(236,238,242,0.15)';
   const tabInset = useTabBarInset();
   const { height: winH, width: winW } = useWindowDimensions();
   const ringSize = Math.round(Math.min(260, winW - 80, winH * 0.32));
@@ -214,11 +220,11 @@ export default function Focus() {
     t.configure({ settings: { [key]: Math.max(min, Math.min(max, t.settings[key] + delta)) } });
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#101016' }}>
-      <Illustration cover={isBreak ? 'forest' : 'aurora'} style={StyleSheet.absoluteFill} dim />
+    <View style={{ flex: 1, backgroundColor: c.focusBg }}>
+      {coral ? null : <Illustration cover={isBreak ? 'forest' : 'aurora'} style={StyleSheet.absoluteFill} dim />}
       <View style={{ flex: 1, paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.xl }}>
         <View style={styles.top}>
-          <IconButton icon="time-outline" label="Session history" tone="glass" onPress={() => router.push('/focus/history')} />
+          <IconButton icon="time-outline" label="Session history" tone={ghost} onPress={() => router.push('/focus/history')} />
         </View>
         <View pointerEvents={idle ? 'auto' : 'none'} style={{ opacity: idle ? 1 : 0.5, marginTop: spacing.md }}>
           <Segmented<TimerMode>
@@ -232,13 +238,20 @@ export default function Focus() {
         </View>
 
         <View style={styles.center}>
-          <ProgressRing ratio={ratio} size={ringSize} stroke={8} color={isBreak ? '#9AA1AC' : '#A78BFA'} track="rgba(236,238,242,0.15)">
-            <Txt variant="label" tone="light" style={{ opacity: 0.8 }}>
+          {coral ? <Sparkle size={Math.min(winW * 1.35, 620)} color={c.focusMark} style={styles.mark} /> : null}
+          <ProgressRing
+            ratio={ratio}
+            size={ringSize}
+            stroke={coral ? 4 : 8}
+            color={coral ? (isBreak ? c.textMuted : c.text) : isBreak ? '#9AA1AC' : '#A78BFA'}
+            track={ringTrack}
+          >
+            <Txt variant="label" tone={lightTone} style={{ opacity: 0.8 }}>
               {isBreak ? 'Break' : idle ? (t.mode === 'pomodoro' ? 'Ready' : 'Stopwatch') : t.running ? 'Focusing' : 'Paused'}
             </Txt>
             <Txt
-              tone="light"
-              style={{ fontWeight: '700', fontSize: ringSize * 0.22, lineHeight: ringSize * 0.26, fontVariant: ['tabular-nums'] }}
+              tone={lightTone}
+              style={{ fontWeight: coral ? '400' : '700', fontSize: ringSize * (coral ? 0.27 : 0.22), lineHeight: ringSize * (coral ? 0.31 : 0.26), letterSpacing: coral ? -2 : 0, fontVariant: ['tabular-nums'] }}
               accessibilityLabel={`${t.mode === 'pomodoro' ? 'Remaining' : 'Elapsed'} ${fmt(display)}`}
               accessibilityLiveRegion="none"
               maxFontSizeMultiplier={1.2}
@@ -246,7 +259,7 @@ export default function Focus() {
               {fmt(display)}
             </Txt>
             {t.completedPomodoros > 0 ? (
-              <Txt variant="caption" tone="light" style={{ opacity: 0.8 }}>
+              <Txt variant="caption" tone={lightTone} style={{ opacity: 0.8 }}>
                 {t.completedPomodoros} round{t.completedPomodoros > 1 ? 's' : ''} completed
               </Txt>
             ) : null}
@@ -262,7 +275,7 @@ export default function Focus() {
 
         {idle && goals?.length ? (
           <View style={{ marginBottom: spacing.lg }}>
-            <Txt variant="label" tone="light" style={{ opacity: 0.8, marginBottom: spacing.sm }}>
+            <Txt variant="label" tone={lightTone} style={{ opacity: 0.8, marginBottom: spacing.sm }}>
               Count toward
             </Txt>
             <ChipRow>
@@ -273,7 +286,7 @@ export default function Focus() {
             </ChipRow>
           </View>
         ) : !idle && (goal || event) ? (
-          <Txt tone="light" center style={{ opacity: 0.85, marginBottom: spacing.lg }}>
+          <Txt tone={lightTone} center style={{ opacity: 0.85, marginBottom: spacing.lg }}>
             {event ? event.title : ''}
             {event && goal ? ' · ' : ''}
             {goal ? `→ ${goal.goal.title}` : ''}
@@ -285,20 +298,20 @@ export default function Focus() {
           {!idle && !isBreak ? (
             <>
               {t.running ? (
-                <Button title="Pause" icon="pause" variant="secondary" onPress={pause} style={styles.glassBtn} />
+                <Button title="Pause" icon="pause" variant={coral ? 'outline' : 'secondary'} onPress={pause} style={coral ? { flex: 1 } : styles.glassBtn} />
               ) : (
                 <Button title="Resume" icon="play" variant="peach" onPress={resume} style={{ flex: 1 }} />
               )}
               <Button title="Finish" icon="checkmark" onPress={finish} style={{ flex: 1 }} />
-              <IconButton icon="trash-outline" label="Discard session" tone="glass" size={50} onPress={discard} />
+              <IconButton icon="trash-outline" label="Discard session" tone={ghost} size={50} onPress={discard} />
             </>
           ) : null}
           {isBreak ? (
             <>
               {t.running ? (
-                <Button title="Pause break" icon="pause" variant="secondary" onPress={pause} style={styles.glassBtn} />
+                <Button title="Pause break" icon="pause" variant={coral ? 'outline' : 'secondary'} onPress={pause} style={coral ? { flex: 1 } : styles.glassBtn} />
               ) : (
-                <Button title="Resume break" icon="play" variant="secondary" onPress={resume} style={styles.glassBtn} />
+                <Button title="Resume break" icon="play" variant={coral ? 'outline' : 'secondary'} onPress={resume} style={coral ? { flex: 1 } : styles.glassBtn} />
               )}
               <Button
                 title="Skip break"
@@ -328,23 +341,25 @@ export default function Focus() {
         <Button title="Save session" onPress={save} />
         <Button title="Discard" variant="ghost" onPress={discard} style={{ marginVertical: spacing.md }} />
       </Sheet>
-      <View style={{ height: 0, backgroundColor: c.bg }} />
     </View>
   );
 }
 
 function SettingStepper({ label, value, onMinus, onPlus }: { label: string; value: string; onMinus: () => void; onPlus: () => void }) {
+  const { coral } = useTheme();
+  const lightTone = coral ? 'default' : 'light';
+  const ghost = coral ? 'outline' : 'glass';
   return (
     <View style={styles.stepper}>
-      <Txt variant="label" tone="light" style={{ opacity: 0.8 }}>
+      <Txt variant="label" tone={lightTone} style={{ opacity: 0.8 }}>
         {label}
       </Txt>
       <View style={styles.stepRow}>
-        <IconButton icon="remove" label={`Decrease ${label}`} tone="glass" size={34} onPress={onMinus} />
-        <Txt variant="heading" tone="light" style={{ minWidth: 64, textAlign: 'center' }}>
+        <IconButton icon="remove" label={`Decrease ${label}`} tone={ghost} size={34} onPress={onMinus} />
+        <Txt variant="heading" tone={lightTone} style={{ minWidth: 64, textAlign: 'center' }}>
           {value}
         </Txt>
-        <IconButton icon="add" label={`Increase ${label}`} tone="glass" size={34} onPress={onPlus} />
+        <IconButton icon="add" label={`Increase ${label}`} tone={ghost} size={34} onPress={onPlus} />
       </View>
     </View>
   );
@@ -352,6 +367,7 @@ function SettingStepper({ label, value, onMinus, onPlus }: { label: string; valu
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' },
+  mark: { position: 'absolute' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 200 },
   settings: { flexDirection: 'row', justifyContent: 'space-around', marginBottom: spacing.lg },
   stepper: { alignItems: 'center', gap: spacing.xs },

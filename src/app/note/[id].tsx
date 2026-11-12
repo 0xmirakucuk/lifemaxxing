@@ -10,14 +10,14 @@ import { createTag, listGoals, listTags } from '../../db/repos/goals';
 import { deleteNote, getNote, saveNote, setNoteTags, tagsForNote } from '../../db/repos/notes';
 import { toast } from '../../stores/ui';
 import { useTheme } from '../../theme/ThemeProvider';
-import { radii, spacing } from '../../theme/tokens';
+import { coralFontFamily, radii, spacing } from '../../theme/tokens';
 
 type Mode = 'write' | 'read';
 
 /** Markdown note editor with a formatting toolbar and automatic saving. */
 export default function NoteEditor() {
   const { id, fresh } = useLocalSearchParams<{ id: string; fresh?: string }>();
-  const { c } = useTheme();
+  const { c, coral } = useTheme();
   const insets = useSafeAreaInsets();
   const initial = getNote(id);
   const [title, setTitle] = useState(initial?.title ?? '');
@@ -155,7 +155,7 @@ export default function NoteEditor() {
             onChangeText={setTitle}
             placeholder="Title"
             placeholderTextColor={c.textFaint}
-            style={[styles.title, { color: c.text }]}
+            style={[styles.title, { color: c.text }, coral && { fontFamily: coralFontFamily('700'), fontWeight: undefined }]}
             accessibilityLabel="Note title"
             multiline
             maxLength={200}
@@ -175,7 +175,7 @@ export default function NoteEditor() {
               multiline
               scrollEnabled={false}
               textAlignVertical="top"
-              style={[styles.body, { color: c.text }]}
+              style={[styles.body, { color: c.text }, coral && { fontFamily: coralFontFamily('400'), fontWeight: undefined }]}
               accessibilityLabel="Note body"
               autoFocus={!initial.body || !!fresh}
             />

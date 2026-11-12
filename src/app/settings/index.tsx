@@ -4,6 +4,7 @@ import { Alert, StyleSheet, Switch, View } from 'react-native';
 import { Button, Card, Chip, ChipRow, Field, Icon, Pressy, Screen, ScreenHeader, Segmented, SectionHeader, Sheet, Txt } from '../../components/ui';
 import { getPrefs, updatePrefs } from '../../db/repos/profile';
 import type { ThemePref } from '../../db/types';
+import type { ThemeStyle } from '../../theme/tokens';
 import { deviceTimeZone } from '../../domain/dates';
 import { loadDemoData } from '../../features/demo';
 import { useData } from '../../hooks/useData';
@@ -33,6 +34,8 @@ export default function Settings() {
   const theme = useUi((s) => s.themePref);
   const haptics = useUi((s) => s.hapticsEnabled);
   const setTheme = useSession((s) => s.setTheme);
+  const style = useUi((s) => s.themeStyle);
+  const setThemeStyle = useSession((s) => s.setThemeStyle);
   const signOut = useSession((s) => s.signOut);
   const deleteAccount = useSession((s) => s.deleteAccount);
   const mode = useSession((s) => s.mode);
@@ -90,6 +93,15 @@ export default function Settings() {
       <ScreenHeader title="Settings" />
 
       <SectionHeader title="Appearance" />
+      <Segmented<ThemeStyle>
+        options={[
+          { value: 'lavender', label: 'Lavender' },
+          { value: 'coral', label: 'Coral' },
+        ]}
+        value={style}
+        onChange={setThemeStyle}
+      />
+      <View style={{ height: spacing.sm }} />
       <Segmented<ThemePref>
         options={[
           { value: 'system', label: 'System' },

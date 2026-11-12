@@ -15,6 +15,7 @@ import { currentSession, deleteRemoteAccount, signOutRemote } from '../services/
 import { cancelAllNotifications, startNotificationSync, stopNotificationSync } from '../services/notifications';
 import { supabase } from '../services/supabase';
 import { syncManager } from '../services/sync';
+import type { ThemeStyle } from '../theme/tokens';
 import { useUi } from './ui';
 
 export type SessionStatus = 'booting' | 'signedOut' | 'ready';
@@ -32,6 +33,8 @@ interface SessionState {
   signedIn: (userId: string, email: string | null, displayName?: string | null) => void;
   completeOnboarding: () => void;
   setTheme: (t: ThemePref) => void;
+  /** Device-local: the visual style is not synced, so each device can pick its own. */
+  setThemeStyle: (s: ThemeStyle) => void;
   signOut: (opts?: { discardUnsynced?: boolean }) => Promise<void>;
   /** Leaves local-only mode to sign up / log in; local data is kept and uploaded after sign-in. */
   switchToAccount: () => void;
@@ -41,6 +44,7 @@ interface SessionState {
 const KV_LOCAL_USER = 'local_user_id';
 const KV_MODE = 'mode';
 const KV_THEME = 'theme_pref';
+const KV_STYLE = 'theme_style';
 
 function applyUserPrefsToUi() {
   const prefs = getPrefs();
@@ -86,6 +90,8 @@ export const useSession = create<SessionState>((set, get) => {
         getDb();
         const theme = kvGet(KV_THEME) as ThemePref | null;
         if (theme) useUi.getState().setThemePref(theme);
+        const style = kvGet(KV_STYLE);
+        if (style === 'coral' || style === 'lavender') useUi.getState().setThemeStyle(style);
         const session = await currentSession().catch(() => null);
         if (session?.user) {
           await activate(session.user.id, 'cloud', session.user.email ?? null);
@@ -137,6 +143,11 @@ export const useSession = create<SessionState>((set, get) => {
       kvSet(KV_THEME, t);
       if (get().userId) updatePrefs({ theme: t });
       else kvSet('pending_theme', t);
+    },
+
+    setThemeStyle(s) {
+      useUi.getState().setThemeStyle(s);
+      kvSet(KV_STYLE, s);
     },
 
     async signOut(opts) {
