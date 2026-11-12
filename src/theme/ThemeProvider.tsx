@@ -11,7 +11,7 @@ interface ThemeValue {
   c: Palette;
 }
 
-const ThemeContext = createContext<ThemeValue>({ scheme: 'dark', style: 'lavender', coral: false, c: palettes.lavender.dark });
+const ThemeContext = createContext<ThemeValue>({ scheme: 'dark', style: 'coral', coral: true, c: palettes.coral.dark });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const system = useColorScheme();

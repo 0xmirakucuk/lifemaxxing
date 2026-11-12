@@ -1,7 +1,7 @@
 # Coral Stack (second theme)
 
-A selectable visual style next to the original Lavender theme
-(Settings → Appearance → Lavender / Coral). It is stored on the device only
+The default visual style; the original Lavender theme stays selectable
+(Settings → Appearance → Lavender / Coral). The choice is stored on the device only
 (`kv: theme_style`) and is not synced. Light, dark and system all work with it.
 
 Tokens live in `src/theme/tokens.ts` (`palettes.coral`); layout pieces in
@@ -23,6 +23,7 @@ Tokens live in `src/theme/tokens.ts` (`palettes.coral`); layout pieces in
 | Controls | Segmented: hairline ink capsule, selected option filled ink. Secondary actions: `Button variant="outline"` and `IconButton tone="outline"`. |
 | Focus | Faint coral-tinted ground (`focusBg`) with the sparkle as a watermark (`focusMark`), thin ink ring, regular-weight timer. |
 | Add sheet | 2×2 grid of tinted tiles. |
+| Welcome | The reference splash: value words in tone-on-tone coral, the sparkle, "Lifemaxx." in ink, coral "Get started". Onboarding steps follow the tokens (ink Continue, ink checks). |
 
 ## Palette
 
