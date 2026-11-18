@@ -2,12 +2,24 @@
  * iOS Live Activity for the focus timer. One activity at a time; every call reconciles what is on
  * screen with `next`. Calls are queued so start/update/end never overlap.
  */
+import { requireOptionalNativeModule } from 'expo';
 import type { LiveActivity } from 'expo-widgets';
 import { sameActivity, staleDateMs, type FocusActivityProps } from '../domain/liveActivity';
-import { FocusActivity } from '../widgets/FocusActivity';
 import { isLiveActivityEnabled } from './liveActivitySettings';
 
-export const liveActivitySupported = true;
+/**
+ * The widget module is native code: it exists in development and store builds, not in Expo Go.
+ * Without it, importing expo-widgets throws, so the layout is loaded lazily and only when present.
+ */
+export const liveActivitySupported = requireOptionalNativeModule('ExpoWidgets') != null;
+
+type Factory = typeof import('../widgets/FocusActivity').FocusActivity;
+let factory: Factory | null = null;
+function getFactory(): Factory {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  factory ??= (require('../widgets/FocusActivity') as typeof import('../widgets/FocusActivity')).FocusActivity;
+  return factory;
+}
 
 const URL = 'lifemaxxing://focus';
 
@@ -18,6 +30,7 @@ let dismissed = false;
 let queue: Promise<void> = Promise.resolve();
 
 export function syncLiveActivity(next: FocusActivityProps | null): Promise<void> {
+  if (!liveActivitySupported) return Promise.resolve();
   queue = queue
     .then(() => apply(next))
     .catch((e) => console.warn('Live Activity sync failed', e));
@@ -25,6 +38,7 @@ export function syncLiveActivity(next: FocusActivityProps | null): Promise<void>
 }
 
 async function apply(requested: FocusActivityProps | null) {
+  const FocusActivity = getFactory();
   const next = isLiveActivityEnabled() ? requested : null;
   const instances = FocusActivity.getInstances();
 
