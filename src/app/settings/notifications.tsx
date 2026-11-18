@@ -4,6 +4,9 @@ import { Button, Card, Chip, ChipRow, Screen, ScreenHeader, SectionHeader, TimeF
 import { getNotificationPrefs, updateNotificationPrefs } from '../../db/repos/profile';
 import type { NotificationPrefsRow } from '../../db/types';
 import { useData } from '../../hooks/useData';
+import { syncLiveActivityNow } from '../../hooks/useLiveActivitySync';
+import { liveActivitySupported } from '../../services/liveActivity';
+import { isLiveActivityEnabled, setLiveActivityEnabled } from '../../services/liveActivitySettings';
 import { permissionStatus, requestPermission, rescheduleAll } from '../../services/notifications';
 import { toast } from '../../stores/ui';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -15,6 +18,7 @@ export default function NotificationSettings() {
   const { c } = useTheme();
   const prefs = useData(() => getNotificationPrefs());
   const [perm, setPerm] = useState<string>('undetermined');
+  const [liveActivity, setLiveActivity] = useState(isLiveActivityEnabled);
   useEffect(() => {
     void permissionStatus().then(setPerm);
   }, []);
@@ -23,6 +27,12 @@ export default function NotificationSettings() {
   const set = (patch: Partial<NotificationPrefsRow>) => {
     updateNotificationPrefs(patch);
     void rescheduleAll();
+  };
+
+  const toggleLiveActivity = (on: boolean) => {
+    setLiveActivityEnabled(on);
+    setLiveActivity(on);
+    syncLiveActivityNow();
   };
 
   const toggleMaster = async (on: boolean) => {
@@ -94,6 +104,9 @@ export default function NotificationSettings() {
       <SectionHeader title="Calendar & focus" />
       {sw('Event reminders', prefs.event_reminders, (v) => set({ event_reminders: v }), 'Uses the reminder you choose on each event.', off)}
       {sw('Focus timer alerts', prefs.timer_alerts, (v) => set({ timer_alerts: v }), 'When a session or break ends.', off)}
+      {liveActivitySupported
+        ? sw('Show on Lock Screen', liveActivity, toggleLiveActivity, 'A running focus timer on the Lock Screen and in the Dynamic Island.')
+        : null}
 
       <SectionHeader title="Weekly review" />
       {sw('Weekly reflection', prefs.weekly_review, (v) => set({ weekly_review: v }), 'A calm prompt to reflect on your week.', off)}

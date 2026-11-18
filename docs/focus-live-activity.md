@@ -4,7 +4,7 @@
 ekranında (Uber'in "sürücünüz 4 dk uzakta" kartı gibi) ve iPhone'un Dynamic Island'ında
 canlı görünsün. Kullanıcı telefonu açmadan "ne kadar kaldı" sorusunun cevabını görsün.
 
-Durum: **taslak / onay bekliyor.** Kod yazılmadı.
+Durum: **Faz 1 uygulandı** (iOS, salt görüntü). Cihazda doğrulama bekliyor; bkz. §5.
 
 ---
 
@@ -44,9 +44,12 @@ Live Activity'nin göstereceği her durum, `useTimer` store'undaki bir duruma ka
 | Bitti | `stopFocus` / `reset` / `endBreak` | — | — | Kart kapanır (aşağıya bakın) |
 
 Kapanma kuralı:
-- Kaydet / At / Sıfırla → `end('immediate')`.
-- Mola bitti (uygulama açıkken) → "Break's over" son durumu ile `end(after(+5 dk))`.
-- Kullanıcı Live Activity'yi kilit ekranından kaydırarak kaldırırsa yeniden açmayız.
+- Kaydet / At / Sıfırla / mola bitti (uygulama açıkken) → `end('immediate')`. Uygulama zaten
+  açık olduğu için ayrı bir "Break's over" kartı bırakmayız.
+- Kullanıcı kartı kaydırarak kaldırırsa (ya da iOS 8 saat sınırında bitirirse) o oturum boyunca
+  yeniden açmayız; timer `idle`'a dönünce bir sonraki oturum yeniden gösterilir.
+- Elle "Finish" denip kaydetme sheet'i açıkken store'da faz duraklatılmış gibi durur; kart bu sırada
+  `Paused` gösterir. Kaydedince/atınca kapanır.
 
 ### 1.2 Kilit ekranı kartı (banner)
 
@@ -80,11 +83,15 @@ Uber kartı mantığı: **tek büyük bilgi** (kalan süre), altında bağlam, e
  (◔)  ▬▬▬▬▬▬▬▬▬  18:42
  lead            trail
 ```
-- Leading: 18pt dairesel `ProgressView timerInterval`, vurgu rengi, mola için beyaz.
+- Leading: faz ikonu (SF Symbol: Coral'da `sparkle`, Lavender'da `timer`, molada
+  `cup.and.saucer.fill`, duraklatılmışta `pause.fill`, bitince `checkmark.circle.fill`), vurgu rengi.
+  *Sapma:* mockup'taki dairesel halka yerine ikon. SwiftUI'nin `ProgressView(timerInterval:)`'ı
+  kendi zaman etiketini de çiziyor ve 18pt'lik alanda bunu güvenle gizlemenin yolu yok; cihazda
+  denedikten sonra halkaya dönebiliriz.
 - Trailing: `18:42` 15pt `monospacedDigit` semibold, vurgu rengi. Genişliği sabit tutmak için
   `frame(width: 52)`; böylece saniyeler değiştikçe ada zıplamaz.
 
-**Minimal** (başka bir Live Activity de varken): yalnızca dairesel halka.
+**Minimal** (başka bir Live Activity de varken): yalnızca faz ikonu.
 
 **Expanded** (uzun basınca):
 
@@ -138,7 +145,9 @@ export interface FocusActivityProps {
   pausedAtMs: number | null;
   goalTitle: string | null;
   completedPomodoros: number;
-  accent: string; // '#F67462' | '#A78BFA'
+  /** Pomodoro faz uzunluğunu doldurdu (kaydetme bekliyor). */
+  complete: boolean;
+  accent: string; // palettes[style].dark.cta → '#F67462' | '#A78BFA'
   sparkle: boolean; // Coral teması
 }
 ```
@@ -162,7 +171,7 @@ duraklama süresi otomatik olarak dışarıda kalır ve `domain/timer.ts` ile ay
 ### 2.3 Sistem sınırları
 
 - Live Activity en fazla **8 saat** aktif kalır, sonra kilit ekranında 4 saat daha durur.
-  Kronometre 8 saati aşarsa kart sistem tarafından bitirilir; uygulama açılınca `sync` yeniden başlatır.
+  Kronometre 8 saati aşarsa kart sistem tarafından bitirilir ve o oturumda yeniden açılmaz.
 - Kullanıcı Ayarlar → LifeMaxxing → Live Activities'i kapatabilir; `start` hata verirse sessizce yutulur
   (`console.warn`), uygulama akışı bozulmaz.
 - Expo Go'da çalışmaz: development build gerekir (`eas build --profile development`).
@@ -210,8 +219,37 @@ duraklama süresi otomatik olarak dışarıda kalır ve `domain/timer.ts` ile ay
 
 ---
 
-## 4. Açık sorular
+## 4. Kararlar
 
-1. Faz 1'de Dynamic Island'a düğme olmadan çıkmak kabul mü? (Öneri: evet.)
-2. Mola rengi: nötr beyaz mı, yoksa vurgu renginin soluk hali mi? (Öneri: beyaz; DESIGN.md "tek vurgu".)
-3. Android Faz 1'e çekilsin mi? (Öneri: hayır; iOS deneyimi önce otursun.)
+1. Faz 1 Dynamic Island'da düğme yok. ✔
+2. Mola rengi nötr beyaz (DESIGN.md "tek vurgu"). ✔
+3. Android Faz 2'de. ✔
+
+## 5. Uygulama notları (Faz 1)
+
+| Dosya | Görev |
+|---|---|
+| `src/domain/liveActivity.ts` | Saf eşleme: `toActivityProps`, `staleDateMs`, `sameActivity` (`__tests__/live-activity.test.ts`) |
+| `src/widgets/FocusActivity.tsx` | `createLiveActivity` layout'u. `'widget'` direktifli fonksiyon Babel tarafından string'e çevrilip widget runtime'ında çalışır: **gövdesi dışındaki hiçbir şeye (import edilen sabitler, yardımcılar) referans veremez**; bileşenler ve modifier'lar orada global. Template literal kullanmayın |
+| `src/services/liveActivity.ios.ts` | Tek örnek; start / update / end, sıraya alınmış çağrılar, kaydırılıp kapatılmayı algılama |
+| `src/services/liveActivity.ts` | iOS dışı no-op |
+| `src/services/liveActivitySettings.ts` | `kv: live_activity_enabled` (cihaza özel) |
+| `src/hooks/useLiveActivitySync.ts` | `useTimer` + tema aboneliği, uygulamaya dönüşte yeniden senkron; `_layout.tsx`'te `hydrate` sonrası |
+| `app.json` | `expo-widgets` plugin'i: `groupIdentifier: group.app.lifemaxxing.mobile`, widget hedefi `app.lifemaxxing.mobile.ExpoWidgetsTarget` |
+
+Doğrulandı (bu ortamda): `tsc`, `jest`, değişen dosyalarda ESLint (`eslint-config-expo`), iOS ve web
+Metro export'u, `expo prebuild --platform ios` (widget hedefi, `NSSupportsLiveActivities`, App Group
+entitlement'ı oluşuyor), layout fonksiyonunun widget runtime'ı gibi tek başına `eval` edilip tüm
+durumlarda çalışması.
+
+Cihazda doğrulanacak (development build gerekir: `npx eas-cli@latest build --profile development --platform ios`):
+
+- [ ] Başlat → kilitle: kart ve geri sayım akıyor, çubuk doluyor, alttaki zaman etiketi görünmüyor
+- [ ] Duraklat / devam: sayaç donuyor, devamda duraklama süresi dışarıda kalıyor
+- [ ] Mola: beyaz ton, hedef adı yok
+- [ ] Uygulamayı öldür, süre dolsun: "Focus complete · Save →"; dokununca kaydetme sheet'i
+- [ ] Dynamic Island compact / minimal / expanded; compact'ta ada genişliği sabit
+- [ ] Tema değiştir: vurgu rengi güncelleniyor
+- [ ] Ayarlar → "Show on Lock Screen" kapat/aç
+- [ ] iOS Ayarlar'da Live Activities kapalıyken uygulama akışı bozulmuyor
+- [ ] EAS kimlik bilgileri: App Group ve widget hedefi için provisioning (ilk build'de EAS soracak)

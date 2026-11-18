@@ -9,7 +9,7 @@ import {
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -18,6 +18,7 @@ import { useNotificationRouting } from '../hooks/useNotificationRouting';
 import { installWebAlert } from '../services/webAlert';
 import { useSession } from '../stores/session';
 import { useTimer } from '../stores/timer';
+import { useLiveActivitySync } from '../hooks/useLiveActivitySync';
 import { ThemeProvider, useTheme } from '../theme/ThemeProvider';
 import { spacing } from '../theme/tokens';
 
@@ -87,8 +88,14 @@ export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ GoogleSansFlex_400Regular, GoogleSansFlex_500Medium, GoogleSansFlex_600SemiBold, GoogleSansFlex_700Bold });
   const fontsReady = fontsLoaded || !!fontError;
 
+  const [timerReady, setTimerReady] = useState(false);
+  useLiveActivitySync(timerReady);
+
   useEffect(() => {
-    void boot().then(() => useTimer.getState().hydrate());
+    void boot().then(() => {
+      useTimer.getState().hydrate();
+      setTimerReady(true);
+    });
   }, [boot]);
 
   useEffect(() => {

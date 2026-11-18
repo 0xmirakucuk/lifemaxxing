@@ -62,7 +62,14 @@
           "cameraPermission": false
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-widgets",
+        {
+          "bundleIdentifier": "app.lifemaxxing.mobile.ExpoWidgetsTarget",
+          "groupIdentifier": "group.app.lifemaxxing.mobile"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false
